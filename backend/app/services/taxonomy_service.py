@@ -55,17 +55,17 @@ def _audit(
     )
 
 
+def _ordering(model: Any) -> list[Any]:
+    return [*([model.sort_order] if hasattr(model, "sort_order") else []), model.name, model.id]
+
+
 def _list(
     session: Session, model: Any, q: str | None, offset: int, limit: int
 ) -> tuple[list[dict[str, Any]], int]:
     conditions = [model.name.ilike(like_pattern(q), escape="\\")] if q else []
     total = int(session.scalar(select(func.count()).select_from(model).where(*conditions)) or 0)
     rows = session.scalars(
-        select(model)
-        .where(*conditions)
-        .order_by(model.sort_order, model.name, model.id)
-        .offset(offset)
-        .limit(limit)
+        select(model).where(*conditions).order_by(*_ordering(model)).offset(offset).limit(limit)
     ).all()
     return [admin_columns(r) for r in rows], total
 
@@ -206,3 +206,42 @@ def update_category(
 
 def delete_category(session: Session, item_id: UUID, actor: User, request: Request) -> None:
     _delete(session, ProjectCategory, "project_category", item_id, actor, request)
+
+
+# ---- blog categories and tags (same shape: name + slug) ----------------------------------------
+
+
+def _blog_models() -> dict[str, tuple[Any, str]]:
+    from app.models import BlogCategory, Tag
+
+    return {"category": (BlogCategory, "blog_category"), "tag": (Tag, "tag")}
+
+
+def list_named(
+    session: Session, kind: str, q: str | None, offset: int, limit: int
+) -> tuple[list[dict[str, Any]], int]:
+    return _list(session, _blog_models()[kind][0], q, offset, limit)
+
+
+def get_named(session: Session, kind: str, item_id: UUID) -> dict[str, Any]:
+    model, _ = _blog_models()[kind]
+    return admin_columns(_get(session, model, item_id, kind.capitalize()))
+
+
+def create_named(
+    session: Session, kind: str, data: dict[str, Any], actor: User, request: Request
+) -> dict[str, Any]:
+    model, label = _blog_models()[kind]
+    return _create(session, model, label, data, actor, request)
+
+
+def update_named(
+    session: Session, kind: str, item_id: UUID, data: dict[str, Any], actor: User, request: Request
+) -> dict[str, Any]:
+    model, label = _blog_models()[kind]
+    return _update(session, model, label, item_id, data, {"name", "slug"}, actor, request)
+
+
+def delete_named(session: Session, kind: str, item_id: UUID, actor: User, request: Request) -> None:
+    model, label = _blog_models()[kind]
+    _delete(session, model, label, item_id, actor, request)

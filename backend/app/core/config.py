@@ -45,6 +45,8 @@ class Settings(BaseSettings):
     private_media_root: str = Field(default="storage/private")
     max_upload_bytes: int = Field(default=10 * 1024 * 1024, ge=1)
     max_image_pixels: int = Field(default=40_000_000, ge=1)
+    # Public website origin: used for absolute links in the RSS feed and sitemap data.
+    public_site_url: str = Field(default="http://localhost:5173")
 
     model_config = SettingsConfigDict(
         env_file=".env",

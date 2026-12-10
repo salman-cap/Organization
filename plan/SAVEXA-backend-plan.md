@@ -1,7 +1,7 @@
 # SAVEXA — Backend Plan
 
 **Scope:** Central FastAPI + PostgreSQL backend serving two independent React apps (public website, admin application).
-**Status:** In progress — BE-1 to BE-5 complete, BE-6 onwards not started. BE-0 sign-off was not formally recorded (see below).
+**Status:** In progress — BE-1 to BE-6 complete, BE-7 onwards not started. BE-0 sign-off was not formally recorded (see below).
 **Last status review:** 2026-12-08
 **Companion documents:** `SAVEXA-frontend-plan.md`, `savexa-ui-screens.html`.
 
@@ -17,9 +17,10 @@
 | BE-3 Auth & RBAC | 🟢 Done | All auth flows, CSRF/Origin, lockout, rate limit, mailer, permission dependency + startup check, user management (incl. `GET /admin/users/{id}`), audit hooks, and a role × route permission matrix test generated from the live route table. |
 | BE-4 Media & storage | 🟢 Done | `StorageBackend` (local disk, in-memory), upload pipeline (magic-byte sniff, Pillow re-encode, EXIF stripped, WebP variants, SHA-256 de-dup, SVG sanitiser for logos), admin media API, public cached serving, private storage namespace. |
 | BE-5 Core content | 🟢 Done | Services, projects, case studies, technologies, project categories: admin CRUD + child collections, workflow engine, one `public_scope()` rule, separate `Public*` schemas, public catalogue with filters/FTS/sort/pagination/ETag, preview tokens, verified-results rule, HTML sanitiser, frozen OpenAPI contract. |
-| BE-6 – BE-10 | ⛔ Not started | |
+| BE-6 Products, updates, blog, testimonials, team | 🟢 Done | Products (+features/media/technologies/milestones), updates with the linked-entity disclosure guard, blog (categories, tags, reading time, weighted search, author name only), testimonials (approval + recorded consent), team, `/public/ongoing`, RSS, `/public/seo/urls`; leak-canary and N+1 tests extended. |
+| BE-7 – BE-10 | ⛔ Not started | |
 
-**Test status:** 208 tests pass against PostgreSQL 16 (`TEST_DATABASE_URL` → the Compose `savexa_test` database), including migration round trip, drift check, audit trigger, `citext`, and content/inquiry constraint tests. Without `TEST_DATABASE_URL` the suite falls back to SQLite (127 pass, 81 PostgreSQL-only skipped).
+**Test status:** 231 tests pass against PostgreSQL 16 (`TEST_DATABASE_URL` → the Compose `savexa_test` database), including migration round trip, drift check, audit trigger, `citext`, and content/inquiry constraint tests. Without `TEST_DATABASE_URL` the suite falls back to SQLite (151 pass, 80 PostgreSQL-only skipped).
 
 ### Known deviations from this plan
 
@@ -39,7 +40,11 @@
 - Contract Freeze 1: `backend/docs/openapi-contract-1.json`, enforced by `tests/test_openapi_contract.py`. Change it deliberately with `python -m scripts.export_openapi --contract`.
 - Demo seed still has no content; with BE-5 endpoints available it can now be added through the services.
 
-**Recommended next steps:** install the pre-commit hooks (blocked by Windows Application Control on the dev machine); record D1–D10 decisions; start BE-6 (products, updates, blog, testimonials, team).
+- BE-6 notes: `public_scope()` now compares against the application clock (a bound `datetime.now(UTC)`), not SQL `now()`, because `now()` is frozen at transaction start on PostgreSQL and hid just-published items inside one transaction. Testimonials cannot be published until approved with a recorded consent note, and editing an approved testimonial's wording voids the approval. A public update is hidden automatically whenever its linked project/product is not public. New permissions `testimonial:submit` and `testimonial:edit_published` were added to the seed (re-run the seed on existing databases).
+- Contract Freeze 1 was refreshed once, additively, for `PUT/GET /admin/projects/{id}/milestones` (served from the BE-6 milestone feature).
+- Contract Freeze 2 (products, updates, blog, testimonials, team, ongoing, feeds) is **not yet snapshotted**; do that after review with `python -m scripts.export_openapi --contract` extended to a second snapshot, before FE-7/FE-13 start.
+
+**Recommended next steps:** install the pre-commit hooks (blocked by Windows Application Control on the dev machine); record D1–D10 decisions; snapshot Contract Freeze 2; start BE-7 (inquiries).
 
 ---
 
@@ -613,12 +618,12 @@ Size key: S ≈ days, M ≈ 1–2 weeks, L ≈ 2–3 weeks for one engineer. The
 
 **Goal:** The remaining publishable content.
 **Work**
-- [ ] Products (+features, media, technologies, statuses); updates (+category, project/product link and disclosure guard); blog (+categories, tags, search, reading time, author); testimonials (approval required); team members.
-- [ ] `/public/ongoing`, RSS feed, `/public/seo/urls`.
-- [ ] Rich-text sanitiser applied to all `html` fields.
+- [x] Products (+features, media, technologies, statuses); updates (+category, project/product link and disclosure guard); blog (+categories, tags, search, reading time, author); testimonials (approval required); team members.
+- [x] `/public/ongoing`, RSS feed, `/public/seo/urls`.
+- [x] Rich-text sanitiser applied to all `html` fields. — *Done in BE-5 (`app/core/html_sanitizer.py`) and applied to every BE-6 html field.*
 
 **Verify:** a public update linked to a private project cannot be published (409) and, if the project later becomes private, disappears from public output; unapproved testimonial never public; RSS validates.
-**Exit (Contract Freeze 2).** **Unblocks:** FE-7, FE-13.
+**Exit (Contract Freeze 2).** *(Endpoints are built; the OpenAPI snapshot is still to be taken.)* **Unblocks:** FE-7, FE-13.
 
 ### BE-7 — Inquiries and lead capture (M)
 

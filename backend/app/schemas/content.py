@@ -354,3 +354,249 @@ class ReorderPut(Strict):
 
 class PublishRequest(Strict):
     published_at: datetime | None = None
+
+
+# ==== BE-6: products, updates, blog, testimonials, team ======================================
+# (Same conventions as above: Public* outputs are separate from admin inputs.)
+
+from app.core.constants import MILESTONE_STATES, PRODUCT_STATUSES, UPDATE_CATEGORIES  # noqa: E402
+
+
+class ProductRef(BaseModel):
+    slug: str
+    name: str
+    tagline: str | None
+    logo: MediaOut | None
+
+
+class MilestoneOut(BaseModel):
+    title: str
+    state: str
+
+
+class FeatureOut(BaseModel):
+    title: str
+    description: str | None
+
+
+class PublicProductSummary(BaseModel):
+    slug: str
+    name: str
+    tagline: str | None
+    category: str | None
+    status: str
+    release_date: date | None
+    logo: MediaOut | None
+    technologies: list[TechnologyOut]
+
+
+class PublicProduct(PublicProductSummary):
+    description: str | None
+    features: list[FeatureOut]
+    media: list[MediaItemOut]
+    website_url: str | None
+    docs_url: str | None
+    seo: SeoOut
+
+
+class PublicUpdateSummary(BaseModel):
+    slug: str
+    title: str
+    description: str | None
+    category: str
+    published_at: datetime | None  # None only in draft previews
+    cover: MediaOut | None
+    project: ProjectRef | None
+    product: ProductRef | None
+
+
+class PublicUpdate(PublicUpdateSummary):
+    body: str | None
+    seo: SeoOut
+
+
+class OngoingItem(BaseModel):
+    slug: str
+    name: str
+    summary: str | None
+    image: MediaOut | None
+    status: str
+    milestones: list[MilestoneOut]
+
+
+class PublicOngoing(BaseModel):
+    projects: list[OngoingItem]
+    products: list[OngoingItem]
+
+
+class TagOut(BaseModel):
+    id: str
+    name: str
+    slug: str
+
+
+class BlogCategoryOut(TagOut):
+    pass
+
+
+class PublicBlogPostSummary(BaseModel):
+    slug: str
+    title: str
+    excerpt: str | None
+    published_at: datetime | None  # None only in draft previews
+    reading_minutes: int | None
+    cover: MediaOut | None
+    category: BlogCategoryOut | None
+    tags: list[TagOut]
+    author_name: str | None
+
+
+class PublicBlogPost(PublicBlogPostSummary):
+    body: str | None
+    seo: SeoOut
+
+
+class PublicTaxonomyCount(TagOut):
+    post_count: int
+
+
+class PublicTestimonial(BaseModel):
+    author_name: str
+    author_role: str | None
+    company: str | None
+    quote: str
+    project: ProjectRef | None
+
+
+class PublicTeamMember(BaseModel):
+    name: str
+    role_title: str
+    bio: str | None
+    photo: MediaOut | None
+
+
+class SeoUrl(BaseModel):
+    resource: str
+    slug: str
+    path: str
+    lastmod: datetime | None
+
+
+class ProductPatch(ContentPatch):
+    name: str | None = Field(default=None, min_length=1, max_length=200)
+    tagline: str | None = Field(default=None, max_length=300)
+    description: Html = None
+    category: str | None = Field(default=None, max_length=120)
+    status: str | None = Field(default=None, pattern=_pattern(PRODUCT_STATUSES))
+    release_date: date | None = None
+    website_url: HttpUrl = None
+    docs_url: HttpUrl = None
+    logo_media_id: UUID | None = None
+
+
+class ProductCreate(ProductPatch):
+    name: str = Field(min_length=1, max_length=200)
+
+
+class FeatureIn(Strict):
+    title: str = Field(min_length=1, max_length=200)
+    description: str | None = Field(default=None, max_length=2000)
+
+
+class ProductFeaturesPut(Strict):
+    items: list[FeatureIn] = Field(max_length=50)
+
+
+class ProductMediaItemIn(Strict):
+    media_id: UUID
+    caption: str | None = Field(default=None, max_length=500)
+    alt_text: str | None = Field(default=None, max_length=500)
+
+
+class ProductMediaPut(Strict):
+    items: list[ProductMediaItemIn] = Field(max_length=50)
+
+
+class MilestoneIn(Strict):
+    title: str = Field(min_length=1, max_length=250)
+    state: str = Field(default="planned", pattern=_pattern(MILESTONE_STATES))
+    is_public: bool = True
+
+
+class MilestonesPut(Strict):
+    items: list[MilestoneIn] = Field(max_length=50)
+
+
+class UpdatePatch(ContentPatch):
+    title: str | None = Field(default=None, min_length=1, max_length=250)
+    description: str | None = Field(default=None, max_length=1000)
+    body: Html = None
+    category: str | None = Field(default=None, pattern=_pattern(UPDATE_CATEGORIES))
+    cover_media_id: UUID | None = None
+    project_id: UUID | None = None
+    product_id: UUID | None = None
+
+
+class UpdateCreate(UpdatePatch):
+    title: str = Field(min_length=1, max_length=250)
+    category: str = Field(pattern=_pattern(UPDATE_CATEGORIES))
+
+
+class BlogPostPatch(ContentPatch):
+    title: str | None = Field(default=None, min_length=1, max_length=250)
+    excerpt: str | None = Field(default=None, max_length=1000)
+    body: Html = None
+    cover_media_id: UUID | None = None
+    category_id: UUID | None = None
+    reading_minutes: int | None = Field(default=None, ge=1, le=600)
+    author_id: UUID | None = None
+
+
+class BlogPostCreate(BlogPostPatch):
+    title: str = Field(min_length=1, max_length=250)
+
+
+class TagIdsPut(Strict):
+    tag_ids: list[UUID] = Field(max_length=30)
+
+
+class NamedPatch(Strict):
+    name: str | None = Field(default=None, min_length=1, max_length=120)
+    slug: Slug | None = None
+
+
+class NamedCreate(NamedPatch):
+    name: str = Field(min_length=1, max_length=120)
+
+
+class TestimonialPatch(Strict):
+    author_name: str | None = Field(default=None, min_length=1, max_length=200)
+    author_role: str | None = Field(default=None, max_length=200)
+    company: str | None = Field(default=None, max_length=200)
+    quote: str | None = Field(default=None, min_length=1, max_length=2000)
+    project_id: UUID | None = None
+    sort_order: int | None = Field(default=None, ge=0)
+    visibility: str | None = Field(default=None, pattern=_pattern(VISIBILITIES))
+
+
+class TestimonialCreate(TestimonialPatch):
+    author_name: str = Field(min_length=1, max_length=200)
+    quote: str = Field(min_length=1, max_length=2000)
+
+
+class ApproveRequest(Strict):
+    consent_note: str = Field(min_length=1, max_length=2000)
+
+
+class TeamPatch(Strict):
+    name: str | None = Field(default=None, min_length=1, max_length=200)
+    role_title: str | None = Field(default=None, min_length=1, max_length=200)
+    bio: str | None = Field(default=None, max_length=4000)
+    photo_media_id: UUID | None = None
+    sort_order: int | None = Field(default=None, ge=0)
+    is_published: bool | None = None
+
+
+class TeamCreate(TeamPatch):
+    name: str = Field(min_length=1, max_length=200)
+    role_title: str = Field(min_length=1, max_length=200)

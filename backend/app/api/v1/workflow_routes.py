@@ -33,6 +33,8 @@ def add_workflow_routes(
     admin_get: Callable[[Session, UUID], dict[str, Any]],
     delete_fn: Callable[..., None],
     completeness: Callable[[Any], list[str]],
+    before_publish: Callable[[Session, Any], None] | None = None,
+    previewable: bool = True,
 ) -> None:
     def transition(action: str, required: str) -> None:
         def endpoint(
@@ -50,6 +52,7 @@ def add_workflow_routes(
                 request=request,
                 entity_type=entity_type,
                 completeness=completeness,
+                before_publish=before_publish,
             )
             return {"data": admin_get(session, item_id)}
 
@@ -80,6 +83,7 @@ def add_workflow_routes(
             entity_type=entity_type,
             completeness=completeness,
             published_at=body.published_at if body else None,
+            before_publish=before_publish,
         )
         return {"data": admin_get(session, item_id)}
 
@@ -96,9 +100,10 @@ def add_workflow_routes(
         return {"data": {"token": token, "expires_in": int(PREVIEW_TTL.total_seconds())}}
 
     preview_token.__name__ = f"{entity_type}_preview_token"
-    router.add_api_route(
-        "/{item_id}/preview-token", preview_token, methods=["POST"], name=preview_token.__name__
-    )
+    if previewable:
+        router.add_api_route(
+            "/{item_id}/preview-token", preview_token, methods=["POST"], name=preview_token.__name__
+        )
 
     def remove(
         item_id: UUID,

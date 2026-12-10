@@ -1475,6 +1475,104 @@
         ]
       }
     },
+    "/api/v1/admin/projects/{item_id}/milestones": {
+      "get": {
+        "operationId": "get_project_milestones_api_v1_admin_projects__item_id__milestones_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Item Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Get Project Milestones Api V1 Admin Projects  Item Id  Milestones Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Project Milestones",
+        "tags": [
+          "admin-projects"
+        ]
+      },
+      "put": {
+        "operationId": "put_project_milestones_api_v1_admin_projects__item_id__milestones_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Item Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MilestonesPut"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Put Project Milestones Api V1 Admin Projects  Item Id  Milestones Put",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Put Project Milestones",
+        "tags": [
+          "admin-projects"
+        ]
+      }
+    },
     "/api/v1/admin/projects/{item_id}/points": {
       "put": {
         "operationId": "put_project_points_api_v1_admin_projects__item_id__points_put",
@@ -4069,6 +4167,51 @@
         "alt_text"
       ],
       "title": "MediaOut",
+      "type": "object"
+    },
+    "MilestoneIn": {
+      "additionalProperties": false,
+      "properties": {
+        "is_public": {
+          "default": true,
+          "title": "Is Public",
+          "type": "boolean"
+        },
+        "state": {
+          "default": "planned",
+          "pattern": "^(completed|next|planned)$",
+          "title": "State",
+          "type": "string"
+        },
+        "title": {
+          "maxLength": 250,
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        }
+      },
+      "required": [
+        "title"
+      ],
+      "title": "MilestoneIn",
+      "type": "object"
+    },
+    "MilestonesPut": {
+      "additionalProperties": false,
+      "properties": {
+        "items": {
+          "items": {
+            "$ref": "#/components/schemas/MilestoneIn"
+          },
+          "maxItems": 50,
+          "title": "Items",
+          "type": "array"
+        }
+      },
+      "required": [
+        "items"
+      ],
+      "title": "MilestonesPut",
       "type": "object"
     },
     "PageMeta": {

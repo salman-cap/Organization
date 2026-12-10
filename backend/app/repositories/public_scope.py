@@ -10,16 +10,21 @@ from __future__ import annotations
 from datetime import UTC, datetime
 from typing import Any
 
-from sqlalchemy import ColumnElement, and_, func
+from sqlalchemy import ColumnElement, and_
 
 
 def public_scope(model: Any) -> ColumnElement[bool]:
-    """``published AND public AND published_at <= now()`` for a content model."""
+    """``published AND public AND published_at <= now`` for a content model.
+
+    "now" is the application clock (the same clock that stamps ``published_at``), passed as a
+    bound value. SQL ``now()`` would be frozen at the start of the surrounding transaction on
+    PostgreSQL, which hides items published moments earlier inside one transaction.
+    """
     return and_(
         model.publication_state == "published",
         model.visibility == "public",
         model.published_at.is_not(None),
-        model.published_at <= func.now(),
+        model.published_at <= datetime.now(UTC),
     )
 
 

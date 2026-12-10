@@ -55,6 +55,7 @@ def apply_transition(
     entity_type: str,
     completeness: Callable[[Any], list[str]] | None = None,
     published_at: datetime | None = None,
+    before_publish: Callable[[Session, Any], None] | None = None,
 ) -> Any:
     transition = TRANSITIONS[action]
     if item.publication_state not in transition.sources:
@@ -68,6 +69,8 @@ def apply_transition(
             raise PublishIncompleteError(
                 "The content is not complete enough to publish.", details={"missing": problems}
             )
+        if before_publish is not None:
+            before_publish(session, item)  # may raise, e.g. a 409 for a private linked entity
         item.published_at = published_at or item.published_at or datetime.now(UTC)
         item.published_by = actor.id
     previous = item.publication_state

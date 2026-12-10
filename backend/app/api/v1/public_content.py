@@ -17,7 +17,15 @@ from app.core.constants import PROJECT_LIFECYCLE_STATUSES
 from app.core.errors import NotFoundError
 from app.schemas import content as schemas
 from app.schemas.common import DataResponse, ListResponse
-from app.services import case_study_service, project_service, service_service, taxonomy_service
+from app.services import (
+    blog_service,
+    case_study_service,
+    product_service,
+    project_service,
+    service_service,
+    taxonomy_service,
+    update_service,
+)
 from app.services.preview import read_preview_token
 from app.storage import StorageBackend, get_storage
 from app.utils.pagination import Pagination, page_meta
@@ -125,6 +133,9 @@ def public_technologies(request: Request, session: Db) -> Response:
 
 
 _PREVIEWS = {
+    "products": (product_service.preview, schemas.PublicProduct),
+    "updates": (update_service.preview, schemas.PublicUpdate),
+    "blog-posts": (blog_service.preview, schemas.PublicBlogPost),
     "services": (service_service.preview, schemas.PublicService),
     "projects": (project_service.preview, schemas.PublicProject),
     "case-studies": (case_study_service.preview, schemas.PublicCaseStudy),

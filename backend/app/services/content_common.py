@@ -63,7 +63,7 @@ def check_write_rules(
     """Role rules from plan §3.5: editing published content and changing visibility are
     Admin actions; an Editor may only touch drafts and items in review."""
     perms = set(permission_keys(actor))
-    if item is not None and item.publication_state == "published":
+    if item is not None and getattr(item, "publication_state", None) == "published":
         if f"{resource}:edit_published" not in perms:
             raise PermissionDeniedError("Editing published content requires additional permission.")
     if "visibility" in changes and changes["visibility"] is not None:
@@ -93,7 +93,7 @@ def delete_item(
     request: Request,
     label: str,
 ) -> None:
-    if item.publication_state == "published":
+    if getattr(item, "publication_state", None) == "published":
         raise ConflictError(f"A published {label} cannot be deleted. Archive it first.")
     _record_audit(
         session,

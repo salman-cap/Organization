@@ -154,8 +154,11 @@ EXEMPT = {
 
 
 def test_every_public_route_is_covered_by_the_canary_test() -> None:
+    from tests.test_public_catalog import CATALOG_PUBLIC_PATHS
+
     public = {r.path for r in iter_api_routes(app) if r.path.startswith("/api/v1/public")}
-    assert public - COVERED - EXEMPT == set(), "Add the new public route to the canary test."
+    uncovered = public - COVERED - CATALOG_PUBLIC_PATHS - EXEMPT
+    assert uncovered == set(), "Add the new public route to the canary test."
 
 
 def test_leak_canary_across_all_states_and_visibilities(
