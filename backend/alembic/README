@@ -1,0 +1,1 @@
+Alembic revisions for Savexa backend. Run `alembic upgrade head` from the backend directory.

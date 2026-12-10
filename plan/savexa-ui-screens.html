@@ -1,0 +1,1253 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SAVEXA — UI screens for design review</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0A1424;--bg2:#0D1A2E;--sf:#112038;--sf2:#162A47;--ln:#1F3354;--ln2:#2C4670;
+  --ink:#E8EEF8;--ink2:#A9B8CF;--ink3:#7B8FAE;
+  --teal:#2BD4C0;--cyan:#6CC8F5;--amber:#F2B84B;--rose:#F27D84;--green:#62D391;
+  --paper:#F1F4F9;--pink:#0F1B2E;
+  --fd:'Bricolage Grotesque','Instrument Sans',system-ui,sans-serif;
+  --fb:'Instrument Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{color-scheme:dark}
+body{font-family:var(--fb);background:#050B16;color:var(--ink);line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+button{font-family:inherit}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.ic{flex:none;vertical-align:middle}
+
+/* ---------- Review studio chrome ---------- */
+.studio{display:grid;grid-template-columns:262px 1fr;height:100vh}
+.index{background:#070F1E;border-right:1px solid var(--ln);overflow:auto;padding:16px 12px 40px}
+.index .brand{display:flex;gap:10px;align-items:center;padding:6px 8px 14px;font:700 17px var(--fd)}
+.index h6{font:600 12.5px var(--fb);color:var(--ink3);margin:18px 8px 6px}
+.index a{display:block;padding:7px 10px;border-radius:7px;color:var(--ink2);font-size:13.5px;text-decoration:none}
+.index a:hover{background:#0E1B31;color:#fff}
+.index a[aria-current=true]{background:#13294A;color:#fff}
+.work{display:flex;flex-direction:column;min-width:0;height:100vh}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 18px;border-bottom:1px solid var(--ln);background:#070F1E;font-size:13.5px;color:var(--ink2)}
+.bar b{color:#fff;font-weight:600}
+.bar select{display:none;background:var(--bg2);color:var(--ink);border:1px solid var(--ln2);border-radius:8px;padding:6px 8px}
+.seg{display:flex;border:1px solid var(--ln2);border-radius:8px;overflow:hidden;flex:none}
+.seg button{background:none;border:0;color:var(--ink2);padding:6px 12px;font:500 13px var(--fb);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--teal);color:#04201C}
+.stage{flex:1;overflow:auto;background:#050B16}
+.frame{margin:0 auto;background:var(--bg);container-type:inline-size;min-height:100%}
+.frame[data-vp=tablet]{width:820px;box-shadow:0 0 0 1px var(--ln)}
+.frame[data-vp=mobile]{width:390px;box-shadow:0 0 0 1px var(--ln)}
+.screen{display:none}.screen.on{display:block}
+@media(max-width:900px){.studio{grid-template-columns:1fr}.index{display:none}.bar select{display:block}.bar .crumb{display:none}.seg{display:none}}
+
+/* ---------- Public site: foundations ---------- */
+.wrap{max-width:1180px;margin:0 auto;padding:0 32px}
+h1{font:700 clamp(34px,5.4cqw,62px)/1.04 var(--fd);letter-spacing:-.025em;color:#fff}
+h2{font:700 clamp(26px,3.4cqw,38px)/1.12 var(--fd);letter-spacing:-.02em;color:#fff}
+h3{font:600 20px/1.25 var(--fd);color:#fff}
+h4{font:600 16px/1.3 var(--fb);color:#fff}
+p{color:var(--ink2)}
+.lead{font-size:18px;max-width:60ch}
+.sm{font-size:13.5px}.mut{color:var(--ink3)}
+.sec{padding:88px 0}
+.sec.alt{background:var(--bg2);border-block:1px solid var(--ln)}
+.sec.paper{background:var(--paper)}
+.paper h2,.paper h3,.paper h4{color:var(--pink)}
+.paper p,.paper li{color:#44546E}
+.paper .card{background:#fff;border-color:#D9E1ED}
+.paper .chip{color:#44546E;border-color:#C4CFDF}
+.sh{max-width:640px;margin-bottom:40px}.sh p{margin-top:12px}
+.row-between{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;margin-bottom:32px}
+.row-between .sh{margin:0}
+.g2,.g3,.g4{display:grid;gap:20px}
+.g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+@container (max-width:900px){.g3,.g4{grid-template-columns:repeat(2,1fr)}.sec{padding:64px 0}}
+@container (max-width:600px){.g2,.g3,.g4{grid-template-columns:1fr}.wrap{padding:0 20px}}
+.split{display:grid;grid-template-columns:1.6fr 1fr;gap:48px;align-items:start}
+.split.even{grid-template-columns:1fr 1fr}
+@container (max-width:900px){.split,.split.even{grid-template-columns:1fr;gap:32px}}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 20px;border-radius:9px;font:600 15px var(--fb);border:1px solid transparent;cursor:pointer;text-decoration:none;color:var(--ink);background:none;white-space:nowrap}
+.btn-p{background:var(--teal);color:#04201C}.btn-p:hover{background:#52E3D2}
+.btn-g{border-color:var(--ln2)}.btn-g:hover{border-color:var(--ink3);background:rgba(255,255,255,.03)}
+.btn-d{border-color:rgba(242,125,132,.5);color:var(--rose)}
+.btn-s{padding:7px 13px;font-size:13.5px;border-radius:8px}
+.paper .btn-g{color:var(--pink);border-color:#B5C2D6}
+.btns{display:flex;gap:12px;flex-wrap:wrap}
+
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:99px;font:500 12.5px var(--fb);border:1px solid var(--ln2);color:var(--ink2);white-space:nowrap}
+.chip.dot::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.st-done{color:var(--green);border-color:rgba(98,211,145,.4);background:rgba(98,211,145,.08)}
+.st-prog{color:var(--cyan);border-color:rgba(108,200,245,.4);background:rgba(108,200,245,.08)}
+.st-hold{color:var(--amber);border-color:rgba(242,184,75,.4);background:rgba(242,184,75,.08)}
+.st-collab{color:var(--teal);border-style:dashed;border-color:rgba(43,212,192,.6)}
+.st-bad{color:var(--rose);border-color:rgba(242,125,132,.4);background:rgba(242,125,132,.08)}
+.st-off{color:var(--ink3);border-style:dashed}
+.tag{font-size:12.5px;color:var(--ink2);background:var(--bg2);border:1px solid var(--ln);padding:2px 8px;border-radius:6px}
+.paper .tag{background:#EAF0F8;border-color:#D3DDEB;color:#44546E}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:16px;padding:24px}
+.card.sq{border-radius:10px}
+a.card{display:block;text-decoration:none;transition:border-color .15s}
+a.card:hover{border-color:var(--ln2)}
+.thumb{position:relative;aspect-ratio:16/10;overflow:hidden;background:linear-gradient(135deg,hsl(var(--h,200) 55% 22%),hsl(calc(var(--h,200) + 30) 60% 11%));display:grid;place-items:center;color:hsl(var(--h,200) 80% 76%)}
+.thumb::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px);background-size:28px 28px}
+.thumb svg{position:relative}
+.thumb .smp{position:absolute;left:10px;top:10px;font:500 11px var(--fb);background:rgba(5,11,22,.72);padding:3px 8px;border-radius:99px;color:var(--ink2)}
+.thumb.wide{aspect-ratio:21/9;border-radius:16px}
+.thumb.sqr{aspect-ratio:1;border-radius:12px}
+.pc{padding:0;overflow:hidden;border-radius:14px}
+.pc .body{padding:20px;display:grid;gap:10px}
+.pc h3{font-size:18px}
+.pc p{font-size:14.5px}
+
+/* header / footer */
+.hdr{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--ln)}
+.hdr .wrap{display:flex;align-items:center;justify-content:space-between;height:68px;gap:20px}
+.logo{display:flex;align-items:center;gap:10px;font:700 20px var(--fd);letter-spacing:.04em;color:#fff;text-decoration:none}
+.nav{display:flex;gap:2px}
+.nav a{padding:8px 12px;border-radius:8px;color:var(--ink2);font-size:14.5px;text-decoration:none}
+.nav a:hover{color:#fff}.nav a[aria-current=page]{color:#fff;background:var(--sf)}
+.burger{display:none;background:none;border:1px solid var(--ln2);color:#fff;border-radius:8px;padding:8px}
+@container (max-width:1000px){.nav{display:none}.burger{display:inline-flex}}
+@container (max-width:600px){.hdr .btn-p{display:none}}
+.ftr{background:#070F1E;border-top:1px solid var(--ln);padding:56px 0 28px}
+.ftr .cols{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:32px}
+.ftr h5{font:600 14px var(--fb);color:#fff;margin-bottom:12px}
+.ftr li{list-style:none;margin-bottom:8px}.ftr li a{color:var(--ink2);text-decoration:none;font-size:14px}.ftr li a:hover{color:#fff}
+.ftr .base{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:40px;padding-top:20px;border-top:1px solid var(--ln);font-size:13px;color:var(--ink3)}
+@container (max-width:800px){.ftr .cols{grid-template-columns:1fr 1fr}}
+
+/* hero */
+.hero{position:relative;overflow:hidden;padding:92px 0 88px;background:radial-gradient(800px 380px at 88% 0,rgba(43,212,192,.14),transparent 60%),var(--bg)}
+.hero::before{content:"";position:absolute;inset:0;background-image:linear-gradient(var(--ln) 1px,transparent 1px),linear-gradient(90deg,var(--ln) 1px,transparent 1px);background-size:56px 56px;opacity:.4;-webkit-mask-image:linear-gradient(180deg,#000,transparent 88%);mask-image:linear-gradient(180deg,#000,transparent 88%)}
+.hero .wrap{position:relative;display:grid;grid-template-columns:1.1fr .9fr;gap:56px;align-items:center}
+.hero .lead{margin:22px 0 32px}
+@container (max-width:900px){.hero .wrap{grid-template-columns:1fr}.hero{padding:56px 0}}
+.intake{background:var(--sf);border:1px solid var(--ln2);border-radius:18px;overflow:hidden}
+.intake header{padding:18px 22px;border-bottom:1px solid var(--ln)}
+.intake header h4{font-size:17px}.intake header p{font-size:13.5px;margin-top:2px}
+.intake ul{list-style:none}
+.intake li a{display:flex;align-items:center;gap:14px;padding:14px 22px;border-bottom:1px solid var(--ln);text-decoration:none;color:var(--ink);font-size:15px}
+.intake li a:hover{background:var(--sf2)}
+.intake li .ib{width:34px;height:34px;border-radius:9px;background:var(--bg2);border:1px solid var(--ln);display:grid;place-items:center;color:var(--teal)}
+.intake li small{display:block;color:var(--ink3);font-size:12.5px}
+.intake footer{padding:16px 22px;display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:13.5px;color:var(--ink3)}
+
+.page-h{padding:72px 0 48px;border-bottom:1px solid var(--ln);background:radial-gradient(700px 260px at 90% 0,rgba(108,200,245,.08),transparent 60%),var(--bg)}
+.page-h p{margin-top:14px}
+.crumbs{font-size:13.5px;color:var(--ink3);margin-bottom:18px}.crumbs a{color:var(--ink2);text-decoration:none}
+
+/* bento + rows */
+.bento{display:grid;grid-template-columns:1.1fr 1fr;gap:20px}
+@container (max-width:900px){.bento{grid-template-columns:1fr}}
+.feature{background:linear-gradient(160deg,var(--sf2),var(--sf));border:1px solid var(--ln2);border-radius:18px;padding:32px;display:flex;flex-direction:column;gap:16px}
+.feature ul{list-style:none;display:grid;gap:10px;margin-top:4px}
+.feature li,.check li{display:flex;gap:10px;color:var(--ink2);font-size:15px}
+.check{list-style:none;display:grid;gap:10px}
+.check li svg{color:var(--teal);margin-top:3px}
+.paper .check li svg{color:#0E8F81}
+.srow{display:flex;gap:16px;padding:18px 4px;border-bottom:1px solid var(--ln);text-decoration:none;align-items:flex-start}
+.srow:hover h4{color:var(--teal)}
+.srow .ib{width:38px;height:38px;border-radius:10px;border:1px solid var(--ln2);display:grid;place-items:center;color:var(--teal);flex:none}
+.srow p{font-size:14.5px;margin-top:2px}
+.twoway{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--ln2);border-radius:18px;overflow:hidden}
+.twoway>div{padding:36px;display:grid;gap:14px;align-content:start}
+.twoway>div+div{border-left:1px solid var(--ln2);background:var(--sf)}
+@container (max-width:800px){.twoway{grid-template-columns:1fr}.twoway>div+div{border-left:0;border-top:1px solid var(--ln2)}}
+
+/* process */
+.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:0;position:relative}
+.step{padding:0 18px 0 0;position:relative}
+.step::before{content:"";position:absolute;left:0;right:0;top:15px;height:1px;background:var(--ln2)}
+.step .n{position:relative;width:31px;height:31px;border-radius:50%;background:var(--bg);border:1px solid var(--teal);color:var(--teal);display:grid;place-items:center;font:600 13px var(--fb);margin-bottom:16px}
+.step p{font-size:14.5px;margin-top:6px}
+@container (max-width:900px){.steps{grid-template-columns:1fr;gap:22px}.step::before{display:none}}
+
+/* lists */
+.ulist a{display:grid;grid-template-columns:120px 150px 1fr;gap:16px;padding:18px 4px;border-bottom:1px solid var(--ln);text-decoration:none;align-items:center}
+.ulist a:hover h4{color:var(--teal)}
+.ulist time{color:var(--ink3);font-size:13.5px}
+@container (max-width:700px){.ulist a{grid-template-columns:1fr;gap:6px}}
+.empty{border:1px dashed var(--ln2);border-radius:16px;padding:36px;text-align:center;display:grid;gap:8px;justify-items:center}
+.empty .ib{width:44px;height:44px;border-radius:12px;border:1px solid var(--ln2);display:grid;place-items:center;color:var(--ink3)}
+.paper .empty{border-color:#B5C2D6}
+
+/* filters */
+.filters{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:28px}
+.in,.sel,.ta{width:100%;background:var(--bg2);border:1px solid var(--ln2);border-radius:8px;color:var(--ink);padding:10px 12px;font:400 14.5px var(--fb)}
+.in::placeholder,.ta::placeholder{color:var(--ink3)}
+.ta{min-height:120px;resize:vertical}
+.in[aria-invalid=true]{border-color:var(--rose)}
+.filters .in{max-width:300px}.filters .sel{width:auto;min-width:170px}
+.pills{display:flex;gap:8px;flex-wrap:wrap}
+.pill{padding:6px 14px;border-radius:99px;border:1px solid var(--ln2);background:none;color:var(--ink2);font:500 13.5px var(--fb);cursor:pointer}
+.pill[aria-pressed=true]{background:var(--sf2);color:#fff;border-color:var(--teal)}
+.pager{display:flex;gap:6px;justify-content:center;margin-top:36px}
+.pager a{min-width:36px;height:36px;display:grid;place-items:center;border:1px solid var(--ln);border-radius:8px;color:var(--ink2);text-decoration:none;font-size:14px}
+.pager a[aria-current=page]{background:var(--teal);color:#04201C;border-color:var(--teal)}
+
+/* detail */
+.meta{display:grid;gap:0}
+.meta div{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--ln);font-size:14px}
+.meta div span:first-child{color:var(--ink3)}
+.prose h2{font-size:26px;margin:40px 0 12px}.prose h2:first-child{margin-top:0}
+.prose p{margin-bottom:14px;max-width:68ch;font-size:16.5px}
+.prose ul{margin:0 0 14px 20px;color:var(--ink2)}.prose li{margin-bottom:6px}
+.shots{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@container (max-width:700px){.shots{grid-template-columns:1fr 1fr}}
+.arch{border:1px solid var(--ln2);border-radius:14px;padding:24px;background:var(--bg2)}
+.arch .lane{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.arch .box{flex:1;min-width:110px;border:1px solid var(--ln2);border-radius:9px;padding:12px;text-align:center;font-size:13.5px;background:var(--sf)}
+.arch .sep{color:var(--ink3);font-size:12.5px;margin:10px 0 8px}
+.aside{position:sticky;top:90px;display:grid;gap:16px}
+.logo-sq{width:64px;height:64px;border-radius:16px;background:linear-gradient(135deg,var(--sf2),var(--sf));border:1px solid var(--ln2);display:grid;place-items:center;color:var(--teal)}
+.prod{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:start}
+.prod.dev{border-style:dashed;background:transparent}
+.toc a{display:block;padding:6px 0 6px 12px;border-left:1px solid var(--ln);color:var(--ink2);text-decoration:none;font-size:14px}
+.toc a:hover{color:#fff;border-color:var(--teal)}
+
+/* tech */
+.tgrp{display:grid;grid-template-columns:200px 1fr;gap:24px;padding:26px 0;border-bottom:1px solid var(--ln)}
+.tgrp:first-child{border-top:1px solid var(--ln)}
+.titems{display:flex;gap:10px;flex-wrap:wrap}
+.titem{display:flex;align-items:center;gap:10px;padding:10px 14px;border:1px solid var(--ln);background:var(--sf);border-radius:10px;font-size:14.5px}
+.titem svg{color:var(--teal)}
+@container (max-width:700px){.tgrp{grid-template-columns:1fr;gap:12px}}
+
+/* forms */
+.fld{display:grid;gap:6px;margin-bottom:18px}
+label.l{font:500 13.5px var(--fb);color:var(--ink2)}
+.hint{font-size:12.5px;color:var(--ink3)}.err{font-size:12.5px;color:var(--rose)}
+.opt{display:flex;gap:10px;align-items:center;border:1px solid var(--ln2);border-radius:10px;padding:10px 12px;font-size:14.5px;cursor:pointer;color:var(--ink2)}
+.opt input{accent-color:var(--teal)}
+.opts{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.opt.on{border-color:var(--teal);color:#fff;background:rgba(43,212,192,.07)}
+.drop{border:1px dashed var(--ln2);border-radius:10px;padding:18px;text-align:center;color:var(--ink3);font-size:14px}
+.cols2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@container (max-width:600px){.cols2,.opts{grid-template-columns:1fr}}
+.alert{display:flex;gap:12px;padding:14px 16px;border-radius:10px;border:1px solid;font-size:14.5px}
+.alert.ok{border-color:rgba(98,211,145,.4);background:rgba(98,211,145,.08);color:var(--green)}
+.alert.bad{border-color:rgba(242,125,132,.4);background:rgba(242,125,132,.08);color:var(--rose)}
+.alert.info{border-color:rgba(108,200,245,.4);background:rgba(108,200,245,.08);color:var(--cyan)}
+.alert b{color:#fff;font-weight:600;display:block}.alert span{color:var(--ink2)}
+.cta-band{border:1px solid var(--ln2);border-radius:20px;padding:48px;display:flex;justify-content:space-between;gap:24px;align-items:center;flex-wrap:wrap;background:radial-gradient(500px 200px at 100% 0,rgba(43,212,192,.16),transparent 60%),var(--sf)}
+.swatch{height:64px;border-radius:10px;border:1px solid var(--ln2);margin-bottom:8px}
+.demo{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+
+/* ---------- Admin app ---------- */
+.ash{display:grid;grid-template-columns:232px 1fr;min-height:calc(100vh - 54px);font-size:14px;background:#0B1424}
+.asb{background:#08111F;border-right:1px solid var(--ln);padding:16px 12px;display:flex;flex-direction:column;gap:2px}
+.asb .logo{font-size:17px;padding:4px 8px 16px}
+.asb h6{font:600 12px var(--fb);color:var(--ink3);margin:16px 8px 6px}
+.asb a{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;color:var(--ink2);text-decoration:none;font-size:14px}
+.asb a:hover{background:#0F1D33;color:#fff}.asb a[aria-current=page]{background:#13294A;color:#fff}
+.asb a[aria-current=page] svg{color:var(--teal)}
+.asb .me{margin-top:auto;padding:12px 8px;border-top:1px solid var(--ln);font-size:13px;color:var(--ink2)}
+.acol{min-width:0;display:flex;flex-direction:column}
+.atop{display:flex;align-items:center;gap:14px;padding:10px 24px;border-bottom:1px solid var(--ln);background:#08111F}
+.atop .in{max-width:340px;padding:7px 12px;font-size:13.5px}
+.atop .sp{flex:1}
+.avatar{width:30px;height:30px;border-radius:50%;background:var(--sf2);border:1px solid var(--ln2);display:grid;place-items:center;font:600 12px var(--fb);color:var(--teal)}
+.amain{padding:28px 28px 60px;display:grid;gap:22px;align-content:start}
+.ah{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.ah h1{font:700 26px var(--fd);letter-spacing:-.01em}.ah p{font-size:14px;margin-top:2px}
+.panel{background:var(--sf);border:1px solid var(--ln);border-radius:12px}
+.panel>header{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--ln)}
+.panel>header h3{font:600 15px var(--fb)}
+.panel .pb{padding:18px}
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:14px}
+.kpi{background:var(--sf);border:1px solid var(--ln);border-radius:12px;padding:16px}
+.kpi small{color:var(--ink3);font-size:13px}.kpi b{display:block;font:700 28px var(--fd);color:#fff;margin-top:4px}
+.kpi.hl{border-color:rgba(43,212,192,.5)}
+@container (max-width:1200px){.kpis{grid-template-columns:repeat(3,1fr)}}
+@container (max-width:600px){.kpis{grid-template-columns:repeat(2,1fr)}.ash{grid-template-columns:1fr}.asb{display:none}.amain{padding:20px 16px}}
+@container (max-width:900px){.ash{grid-template-columns:1fr}.asb{display:none}}
+.dgrid{display:grid;grid-template-columns:1.6fr 1fr;gap:18px}
+@container (max-width:1000px){.dgrid{grid-template-columns:1fr}}
+.tblw{overflow-x:auto}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th{font:500 12.5px var(--fb);color:var(--ink3);text-align:left;padding:10px 16px;border-bottom:1px solid var(--ln);white-space:nowrap}
+.tbl td{padding:12px 16px;border-bottom:1px solid var(--ln);vertical-align:middle;color:var(--ink2)}
+.tbl td:first-child{color:#fff}.tbl tr:hover td{background:rgba(255,255,255,.02)}
+.tbl .th{width:52px;height:36px;border-radius:6px;aspect-ratio:auto}
+.tbl .act{display:flex;gap:6px;justify-content:flex-end}
+.ibtn{width:30px;height:30px;border-radius:7px;border:1px solid var(--ln2);background:none;color:var(--ink2);display:grid;place-items:center;cursor:pointer}
+.ibtn:hover{color:#fff;border-color:var(--ink3)}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--ln);overflow-x:auto}
+.tabs a{padding:10px 14px;color:var(--ink2);text-decoration:none;font-size:14px;border-bottom:2px solid transparent;white-space:nowrap}
+.tabs a[aria-current=true]{color:#fff;border-color:var(--teal)}
+.sw{display:inline-flex;align-items:center;gap:10px;font-size:14px;color:var(--ink2)}
+.sw i{width:36px;height:20px;border-radius:99px;background:var(--ln2);position:relative}
+.sw i::after{content:"";position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.15s}
+.sw.on i{background:var(--teal)}.sw.on i::after{left:18px}
+.edit{display:grid;grid-template-columns:1fr 330px;gap:18px;align-items:start}
+@container (max-width:1000px){.edit{grid-template-columns:1fr}}
+.wf{display:flex;gap:0;margin-bottom:16px}
+.wf span{flex:1;text-align:center;font-size:12.5px;padding:7px 4px;border:1px solid var(--ln2);color:var(--ink3)}
+.wf span:first-child{border-radius:8px 0 0 8px}.wf span:last-child{border-radius:0 8px 8px 0}
+.wf span.on{background:rgba(43,212,192,.14);color:var(--teal);border-color:var(--teal)}
+.expose{border:1px solid var(--ln2);border-radius:10px;padding:14px;display:grid;gap:8px;font-size:13.5px;background:var(--bg2)}
+.expose .r{display:flex;justify-content:space-between;gap:8px;color:var(--ink2)}
+.rte{border:1px solid var(--ln2);border-radius:8px;overflow:hidden}
+.rte .tb{display:flex;gap:4px;padding:6px;border-bottom:1px solid var(--ln2);background:var(--bg2)}
+.rte .tb button{background:none;border:0;color:var(--ink2);border-radius:6px;padding:5px 8px;cursor:pointer;font-weight:600}
+.rte .bd{padding:14px;min-height:150px;color:var(--ink2);font-size:14.5px}
+.serp{border:1px solid var(--ln2);border-radius:10px;padding:14px;background:#fff;color:#202124}
+.serp b{display:block;color:#1a0dab;font:500 17px Arial,sans-serif}.serp small{color:#006621;font:13px Arial}.serp p{color:#4d5156;font:13px/1.4 Arial}
+.split-ink{display:grid;grid-template-columns:360px 1fr;gap:0;border:1px solid var(--ln);border-radius:12px;overflow:hidden;background:var(--sf)}
+@container (max-width:1000px){.split-ink{grid-template-columns:1fr}}
+.inq{padding:14px 16px;border-bottom:1px solid var(--ln);display:grid;gap:4px;cursor:pointer}
+.inq.on{background:var(--sf2);box-shadow:inset 3px 0 0 var(--teal)}
+.inq b{color:#fff;font-weight:600;display:flex;justify-content:space-between;gap:8px}.inq small{color:var(--ink3)}
+.note{padding:12px 14px;border:1px solid var(--ln);border-radius:10px;background:var(--bg2);font-size:14px}
+.note small{color:var(--ink3);display:block;margin-bottom:4px}
+.mgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+@container (max-width:1100px){.mgrid{grid-template-columns:repeat(3,1fr)}}
+@container (max-width:600px){.mgrid{grid-template-columns:1fr 1fr}}
+.mi{border:1px solid var(--ln);border-radius:10px;overflow:hidden;background:var(--sf);font-size:13px}
+.mi.sel{border-color:var(--teal)}.mi .thumb{aspect-ratio:4/3}.mi div:last-child{padding:8px 10px;color:var(--ink2)}
+.drag{color:var(--ink3);cursor:grab}
+.lr{display:flex;align-items:center;gap:14px;padding:14px 18px;border-bottom:1px solid var(--ln)}
+.lr:last-child{border:0}.lr .grow{flex:1;min-width:0}.lr b{color:#fff;font-weight:600}
+.perm{width:100%;border-collapse:collapse;font-size:13.5px}.perm th,.perm td{padding:9px 12px;border-bottom:1px solid var(--ln);text-align:center}.perm th:first-child,.perm td:first-child{text-align:left}.perm th{color:var(--ink3);font-weight:500}.perm .y{color:var(--teal)}.perm .n{color:var(--ink3)}
+.login{min-height:calc(100vh - 54px);display:grid;grid-template-columns:1fr 1fr}
+.login>div:first-child{padding:56px;display:flex;flex-direction:column;justify-content:space-between;background:radial-gradient(600px 300px at 0 0,rgba(43,212,192,.14),transparent 60%),#08111F;border-right:1px solid var(--ln)}
+.login>div:last-child{display:grid;place-items:center;padding:32px}
+.login form{width:100%;max-width:380px;display:grid;gap:4px}
+@container (max-width:800px){.login{grid-template-columns:1fr}.login>div:first-child{display:none}}
+.barchart{display:flex;align-items:flex-end;gap:10px;height:170px;padding-top:8px}
+.barchart div{flex:1;background:linear-gradient(var(--teal),rgba(43,212,192,.25));border-radius:5px 5px 0 0;position:relative}
+.barchart span{position:absolute;bottom:-22px;left:0;right:0;text-align:center;font-size:11.5px;color:var(--ink3)}
+.funnel{display:grid;gap:10px}.funnel div{display:grid;grid-template-columns:110px 1fr 28px;gap:10px;align-items:center;font-size:13.5px;color:var(--ink2)}
+.funnel i{height:8px;border-radius:99px;background:var(--teal);display:block}
+.tl{display:grid;gap:14px}.tl div{display:grid;grid-template-columns:10px 1fr;gap:12px;font-size:13.5px;color:var(--ink2)}.tl div::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--teal);margin-top:6px}.tl small{display:block;color:var(--ink3)}
+.legend{font-size:13px;color:var(--ink3)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="studio">
+  <aside class="index" id="index" aria-label="Screen index"></aside>
+  <div class="work">
+    <div class="bar">
+      <div class="crumb" id="crumb"></div>
+      <select id="jump" aria-label="Jump to screen"></select>
+      <div class="seg" id="vp" role="group" aria-label="Viewport width">
+        <button data-v="desktop" aria-pressed="true">Desktop</button>
+        <button data-v="tablet" aria-pressed="false">Tablet</button>
+        <button data-v="mobile" aria-pressed="false">Mobile</button>
+      </div>
+    </div>
+    <main class="stage" id="stage">
+      <div class="frame" id="frame" data-vp="desktop">
+
+<!-- =====================================================================
+     OVERVIEW
+===================================================================== -->
+<section class="screen" id="overview" data-app="plain">
+  <div class="wrap" style="padding-top:64px;padding-bottom:80px">
+    <h1 style="font-size:44px">SAVEXA UI screens</h1>
+    <p class="lead" style="margin-top:16px">Every screen of the two frontend applications, in one file. Use the index on the left to move between screens and the viewport switch to check tablet and mobile layouts.</p>
+    <div class="g2" style="margin-top:40px">
+      <div class="card">
+        <h3>Public website <span class="mut sm">(apps/web)</span></h3>
+        <p class="sm" style="margin:8px 0 14px">Home, About, Services (list and detail), Projects (list and detail), Case studies (list and detail), Products (list and detail), Updates, Technology, Insights (list and article), Contact, confirmation and not-found screens.</p>
+        <a class="btn btn-p btn-s" href="#home">Open the home page</a>
+      </div>
+      <div class="card">
+        <h3>Admin application <span class="mut sm">(apps/admin)</span></h3>
+        <p class="sm" style="margin:8px 0 14px">Sign in, dashboard, projects, project editor, case studies, products, services, updates, blog, media library, inquiries, users and roles, settings and audit log.</p>
+        <a class="btn btn-p btn-s" href="#a-login">Open the admin sign-in</a>
+      </div>
+    </div>
+    <div class="card" style="margin-top:20px">
+      <h3>How to read these screens</h3>
+      <ul class="check" style="margin-top:14px">
+        <li><i data-i="check" data-s="16"></i><span>All names, dates and descriptions are placeholders. Chips marked “Sample” stand for content that the API will return from PostgreSQL. Nothing here is a claim about SAVEXA’s clients, results or team.</span></li>
+        <li><i data-i="check" data-s="16"></i><span>Project status (completed, in progress…) and publication (draft, published, private) are shown as separate controls in the admin editor, because they are separate fields in the data model.</span></li>
+        <li><i data-i="check" data-s="16"></i><span>Sections without verified content (testimonials, measured results, technologies in the cloud and AI groups) show their empty behaviour rather than invented text.</span></li>
+        <li><i data-i="check" data-s="16"></i><span>The two applications share design tokens but not components. The admin app uses a denser type scale and its own component set.</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- =====================================================================
+     DESIGN SYSTEM
+===================================================================== -->
+<section class="screen" id="design" data-app="plain">
+  <div class="wrap" style="padding-top:56px;padding-bottom:80px">
+    <h1 style="font-size:40px">Design system</h1>
+    <p class="lead" style="margin:12px 0 36px">Tokens and components both apps are built from.</p>
+    <h3 style="margin-bottom:14px">Colour</h3>
+    <div class="g4" style="margin-bottom:36px">
+      <div><div class="swatch" style="background:#0A1424"></div><h4>Abyss</h4><p class="sm">#0A1424 · page background</p></div>
+      <div><div class="swatch" style="background:#112038"></div><h4>Panel</h4><p class="sm">#112038 · cards and surfaces</p></div>
+      <div><div class="swatch" style="background:#2BD4C0"></div><h4>Teal</h4><p class="sm">#2BD4C0 · primary action</p></div>
+      <div><div class="swatch" style="background:#6CC8F5"></div><h4>Ice</h4><p class="sm">#6CC8F5 · in-progress, focus ring</p></div>
+      <div><div class="swatch" style="background:#E8EEF8"></div><h4>Ink</h4><p class="sm">#E8EEF8 · primary text</p></div>
+      <div><div class="swatch" style="background:#A9B8CF"></div><h4>Ink 2</h4><p class="sm">#A9B8CF · body text</p></div>
+      <div><div class="swatch" style="background:#F1F4F9"></div><h4>Paper</h4><p class="sm">#F1F4F9 · light sections</p></div>
+      <div><div class="swatch" style="background:linear-gradient(90deg,#62D391 33%,#F2B84B 33% 66%,#F27D84 66%)"></div><h4>Signals</h4><p class="sm">Completed, on hold, error</p></div>
+    </div>
+    <h3 style="margin-bottom:14px">Type</h3>
+    <div class="card" style="margin-bottom:36px;display:grid;gap:14px">
+      <div><span class="mut sm">Display: Bricolage Grotesque 700</span><h1 style="font-size:44px">Software built end to end</h1></div>
+      <div><span class="mut sm">Heading</span><h2>Services for every stage</h2></div>
+      <div><span class="mut sm">Body: Instrument Sans 400 / 17px / 1.55</span><p class="lead">We keep line lengths under 70 characters and body copy at 16px or larger.</p></div>
+    </div>
+    <h3 style="margin-bottom:14px">Buttons, chips and status</h3>
+    <div class="card demo" style="margin-bottom:20px">
+      <a class="btn btn-p">Start a project</a><a class="btn btn-g">Explore our work</a><a class="btn btn-d btn-s">Delete project</a>
+      <span class="chip st-done dot">Completed</span><span class="chip st-prog dot">In progress</span><span class="chip st-hold dot">On hold</span><span class="chip st-collab dot">Available for collaboration</span>
+      <span class="chip st-done dot">Released</span><span class="chip st-prog dot">Beta</span><span class="chip st-off dot">In development</span>
+    </div>
+    <h3 style="margin-bottom:14px">Form controls and feedback</h3>
+    <div class="g2" style="margin-bottom:20px">
+      <div class="card">
+        <div class="fld"><label class="l" for="d1">Full name</label><input id="d1" class="in" placeholder="Your name"></div>
+        <div class="fld"><label class="l" for="d2">Email</label><input id="d2" class="in" aria-invalid="true" value="name@"><span class="err">Enter a full email address, for example name@company.com.</span></div>
+        <div class="fld"><label class="l" for="d3">Project type</label><select id="d3" class="sel"><option>Web application</option></select></div>
+      </div>
+      <div class="card" style="display:grid;gap:12px;align-content:start">
+        <div class="alert ok"><i data-i="check" data-s="18"></i><div><b>Published</b><span>The project is now visible on the public site.</span></div></div>
+        <div class="alert bad"><i data-i="alert" data-s="18"></i><div><b>Too many requests</b><span>Try again in a few minutes.</span></div></div>
+        <div class="alert info"><i data-i="info" data-s="18"></i><div><b>Saved as draft</b><span>Only signed-in team members can see it.</span></div></div>
+      </div>
+    </div>
+    <h3 style="margin-bottom:14px">Shape, spacing and motion</h3>
+    <div class="card"><ul class="check"><li><i data-i="check" data-s="16"></i><span>Radius scale: 6 (tags), 8–10 (inputs, buttons), 14–16 (cards), 20 (call-to-action bands). Hierarchy, not one radius everywhere.</span></li><li><i data-i="check" data-s="16"></i><span>Spacing: 4px base. Section padding 88 / 64 px (desktop / tablet). Content width 1180px.</span></li><li><i data-i="check" data-s="16"></i><span>Borders carry structure. Shadows are reserved for overlays (menus, dialogs).</span></li><li><i data-i="check" data-s="16"></i><span>Motion: hover and focus transitions only, plus one page-load reveal on the home hero. Reduced-motion is respected.</span></li><li><i data-i="check" data-s="16"></i><span>Breakpoints (container based in this file): 600, 900, 1000 px.</span></li></ul></div>
+  </div>
+</section>
+
+<!-- =====================================================================
+     PUBLIC: HOME
+===================================================================== -->
+<section class="screen" id="home" data-app="web" data-nav="home">
+  <div class="hero">
+    <div class="wrap">
+      <div>
+        <h1>Software built end to end, or fixed one task at a time.</h1>
+        <p class="lead">SAVEXA designs, builds and maintains websites, web applications, Android apps and custom business software. Bring us a blank page or a codebase that already exists.</p>
+        <div class="btns"><a class="btn btn-p" href="#contact">Start a project</a><a class="btn btn-g" href="#projects">Explore our work</a></div>
+      </div>
+      <div class="intake" aria-label="What do you need?">
+        <header><h4>What do you need?</h4><p class="sm">Pick the closest match. We’ll carry it into the project form.</p></header>
+        <ul>
+          <li><a href="#contact"><span class="ib"><i data-i="rocket" data-s="18"></i></span><span>A complete product, from scratch<small>Requirements through delivery</small></span></a></li>
+          <li><a href="#contact"><span class="ib"><i data-i="globe" data-s="18"></i></span><span>A website or portfolio<small>Company, personal or campaign</small></span></a></li>
+          <li><a href="#contact"><span class="ib"><i data-i="phone" data-s="18"></i></span><span>An Android app<small>New build or an existing app</small></span></a></li>
+          <li><a href="#contact"><span class="ib"><i data-i="plus" data-s="18"></i></span><span>A new feature for software you run<small>Works with code written by others</small></span></a></li>
+          <li><a href="#contact"><span class="ib"><i data-i="bug" data-s="18"></i></span><span>A bug fixed<small>Diagnosis, fix and verification</small></span></a></li>
+          <li><a href="#contact"><span class="ib"><i data-i="wrench" data-s="18"></i></span><span>Monthly maintenance<small>Ongoing care for a live system</small></span></a></li>
+        </ul>
+        <footer><span>Not sure which fits?</span><a class="btn btn-g btn-s" href="#contact">Describe it yourself</a></footer>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="wrap">
+      <div class="sh"><h2>What we build and look after</h2><p>Thirteen services, managed from one place. Open any of them for scope, process and technologies.</p></div>
+      <div class="bento">
+        <div class="feature">
+          <span class="chip st-collab dot" style="align-self:flex-start">Whole product</span>
+          <h3 style="font-size:26px">End-to-end product development</h3>
+          <p>One team takes the idea from requirements through architecture, design, build, testing and handover.</p>
+          <ul><li><i data-i="check" data-s="16"></i>Business management systems and custom software</li><li><i data-i="check" data-s="16"></i>Websites and web applications</li><li><i data-i="check" data-s="16"></i>Android applications</li></ul>
+          <div class="btns" style="margin-top:8px"><a class="btn btn-p btn-s" href="#service">See how it works</a></div>
+        </div>
+        <div data-fill="services-short"></div>
+      </div>
+      <p style="margin-top:20px"><a href="#services" class="btn btn-g btn-s">View all services</a></p>
+    </div>
+  </div>
+
+  <div class="sec alt">
+    <div class="wrap">
+      <div class="sh"><h2>Two ways to work with us</h2><p>You don’t need a large project to start. Many engagements begin with a single problem.</p></div>
+      <div class="twoway">
+        <div><h3>Build something new</h3><p>For products, platforms, websites and apps that don’t exist yet. We scope it, design it, build it and hand it over with documentation.</p><ul class="check"><li><i data-i="check" data-s="16"></i>Scoped before development begins</li><li><i data-i="check" data-s="16"></i>Regular working builds to review</li><li><i data-i="check" data-s="16"></i>Handover and optional maintenance</li></ul></div>
+        <div><h3>Improve what you already run</h3><p>For bugs, missing features, slow pages and ageing systems. We read the existing code, change only what’s needed and tell you what we found.</p><ul class="check"><li><i data-i="check" data-s="16"></i>Works with code written by other developers</li><li><i data-i="check" data-s="16"></i>Single tasks or monthly maintenance</li><li><i data-i="check" data-s="16"></i>Every fix is verified before delivery</li></ul></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="wrap">
+      <div class="row-between"><div class="sh"><h2>Featured work</h2><p>Projects the team has approved for public view.</p></div><a class="btn btn-g btn-s" href="#projects">All projects</a></div>
+      <div class="g3" data-fill="projects3"></div>
+    </div>
+  </div>
+
+  <div class="sec alt">
+    <div class="wrap">
+      <div class="row-between"><div class="sh"><h2>Products</h2><p>Software SAVEXA builds and releases under its own name. Released and in-development products are labelled differently.</p></div><a class="btn btn-g btn-s" href="#products">All products</a></div>
+      <div class="g2" data-fill="products2"></div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="wrap">
+      <div class="sh"><h2>Engineering capabilities</h2><p>What the team covers across a typical build.</p></div>
+      <div class="g4">
+        <div class="card sq"><h4>Frontend</h4><p class="sm" style="margin-top:8px">Responsive, accessible interfaces in React and TypeScript.</p></div>
+        <div class="card sq"><h4>Backend</h4><p class="sm" style="margin-top:8px">REST APIs, authentication and business logic in Python.</p></div>
+        <div class="card sq"><h4>Data</h4><p class="sm" style="margin-top:8px">Relational schemas, migrations and queries on PostgreSQL.</p></div>
+        <div class="card sq"><h4>Delivery</h4><p class="sm" style="margin-top:8px">Containerised environments, automated tests, documentation.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec paper">
+    <div class="wrap">
+      <div class="sh"><h2>How a project runs</h2><p>The same five stages apply whether it’s a new platform or a single fix. Small tasks move through them quickly.</p></div>
+      <div class="steps">
+        <div class="step"><div class="n">1</div><h4>Discover</h4><p>We read your brief, ask questions and agree what “done” means.</p></div>
+        <div class="step"><div class="n">2</div><h4>Design</h4><p>Architecture, data model and interface are planned and reviewed.</p></div>
+        <div class="step"><div class="n">3</div><h4>Build</h4><p>Work is delivered in small, reviewable increments.</p></div>
+        <div class="step"><div class="n">4</div><h4>Verify</h4><p>Automated and manual testing before anything ships.</p></div>
+        <div class="step"><div class="n">5</div><h4>Support</h4><p>Handover, documentation and optional monthly maintenance.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="wrap">
+      <div class="sh"><h2>Why SAVEXA</h2></div>
+      <div class="g2">
+        <div class="card"><h3>Whole product or one task</h3><p style="margin-top:8px">The same team handles a full platform or a single bug, so you don’t change vendors as your needs change.</p></div>
+        <div class="card"><h3>We work with existing code</h3><p style="margin-top:8px">You don’t need to rebuild from scratch. We’ll take over, stabilise and extend software others wrote.</p></div>
+        <div class="card"><h3>A portfolio you can trust</h3><p style="margin-top:8px">Only approved projects appear on this site, and only with details the client has agreed to share.</p></div>
+        <div class="card"><h3>Support after launch</h3><p style="margin-top:8px">Maintenance, monitoring and enhancement are services in their own right, not an afterthought.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec alt">
+    <div class="wrap">
+      <div class="sh"><h2>Technologies we use</h2></div>
+      <div class="tags" style="gap:10px"><span class="titem">React</span><span class="titem">TypeScript</span><span class="titem">Tailwind CSS</span><span class="titem">Python</span><span class="titem">FastAPI</span><span class="titem">PostgreSQL</span><span class="titem">Docker</span><span class="titem">Android</span></div>
+      <p style="margin-top:18px"><a class="btn btn-g btn-s" href="#tech">Full technology list</a></p>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="wrap">
+      <div class="row-between"><div class="sh"><h2>Recent updates</h2><p>What the team has been working on.</p></div><a class="btn btn-g btn-s" href="#updates">All updates</a></div>
+      <div class="ulist" data-fill="updates3"></div>
+    </div>
+  </div>
+
+  <div class="sec alt">
+    <div class="wrap">
+      <div class="empty">
+        <span class="ib"><i data-i="quote" data-s="20"></i></span>
+        <h4>Testimonials section</h4>
+        <p class="sm" style="max-width:56ch">This block renders only when at least one approved testimonial exists in the database. With none, the whole section is omitted rather than filled with invented quotes.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="wrap">
+      <div class="cta-band"><div><h2>Have a project or a problem?</h2><p style="margin-top:8px">Describe it in a few sentences. We’ll read it and reply.</p></div><div class="btns"><a class="btn btn-p" href="#contact">Start a project</a><a class="btn btn-g" href="#services">Browse services</a></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- =====================================================================
+     PUBLIC: ABOUT
+===================================================================== -->
+<section class="screen" id="about" data-app="web" data-nav="about">
+  <div class="page-h"><div class="wrap"><h1>About SAVEXA</h1><p class="lead">A software development and technology solutions company. We build complete products and we take on focused engineering tasks.</p></div></div>
+  <div class="sec"><div class="wrap split even">
+    <div><h2>Mission</h2><p class="lead" style="margin-top:12px">Deliver dependable software that solves a real business problem, and keep it working after launch.</p></div>
+    <div><h2>Vision</h2><p class="lead" style="margin-top:12px">Be the engineering partner businesses return to, for new products today and improvements tomorrow.</p></div>
+  </div></div>
+  <div class="sec alt"><div class="wrap">
+    <div class="sh"><h2>Core values</h2></div>
+    <div class="g4">
+      <div class="card sq"><h4>Honesty</h4><p class="sm" style="margin-top:8px">We say what’s feasible, what it costs and what went wrong.</p></div>
+      <div class="card sq"><h4>Craft</h4><p class="sm" style="margin-top:8px">Readable code, tested behaviour, documented decisions.</p></div>
+      <div class="card sq"><h4>Ownership</h4><p class="sm" style="margin-top:8px">We finish what we start and stand behind it.</p></div>
+      <div class="card sq"><h4>Clarity</h4><p class="sm" style="margin-top:8px">Plain language in proposals, updates and invoices.</p></div>
+    </div>
+  </div></div>
+  <div class="sec"><div class="wrap split">
+    <div class="prose"><h2>Engineering philosophy</h2><p>We favour simple architectures that a small team can understand and maintain. A modular monolith is usually better than a fleet of services; a clear data model is usually better than a clever one.</p><p>We write tests for behaviour that matters, keep environments reproducible with containers, and treat security as part of the design rather than a final check.</p><h2>Development approach</h2><p>Work is planned in small increments and reviewed as it goes. You see working software early, not a reveal at the end.</p></div>
+    <div class="card"><h4>Capabilities</h4><ul class="check" style="margin-top:14px"><li><i data-i="check" data-s="16"></i>New products and websites</li><li><i data-i="check" data-s="16"></i>Android applications</li><li><i data-i="check" data-s="16"></i>Existing-codebase work</li><li><i data-i="check" data-s="16"></i>Maintenance and support</li><li><i data-i="check" data-s="16"></i>API integration</li></ul></div>
+  </div></div>
+  <div class="sec alt"><div class="wrap">
+    <div class="sh"><h2>Team</h2><p>Team members are managed in the admin application and appear here once added.</p></div>
+    <div class="g4">
+      <div class="card sq"><div class="thumb sqr" style="--h:200"><i data-i="user" data-s="34"></i></div><h4 style="margin-top:12px">Team member name</h4><p class="sm">Role</p></div>
+      <div class="card sq"><div class="thumb sqr" style="--h:170"><i data-i="user" data-s="34"></i></div><h4 style="margin-top:12px">Team member name</h4><p class="sm">Role</p></div>
+      <div class="card sq"><div class="thumb sqr" style="--h:230"><i data-i="user" data-s="34"></i></div><h4 style="margin-top:12px">Team member name</h4><p class="sm">Role</p></div>
+    </div>
+  </div></div>
+  <div class="sec"><div class="wrap"><div class="cta-band"><div><h2>Talk to the team</h2></div><a class="btn btn-p" href="#contact">Start a project</a></div></div></div>
+</section>
+
+<!-- =====================================================================
+     PUBLIC: SERVICES
+===================================================================== -->
+<section class="screen" id="services" data-app="web" data-nav="services">
+  <div class="page-h"><div class="wrap"><h1>Services</h1><p class="lead">From a complete product to a single fix. Choose the closest fit, or describe your own.</p></div></div>
+  <div class="sec"><div class="wrap">
+    <div data-fill="services-groups"></div>
+    <div class="cta-band" style="margin-top:48px"><div><h3 style="font-size:24px">Is your task small?</h3><p style="margin-top:6px">Single bug fixes and one-off features are in scope. You don’t need a large budget to start.</p></div><a class="btn btn-p" href="#contact">Request a service</a></div>
+  </div></div>
+</section>
+
+<section class="screen" id="service" data-app="web" data-nav="services">
+  <div class="page-h"><div class="wrap">
+    <div class="crumbs"><a href="#services">Services</a> / Web application development</div>
+    <div class="split"><div><h1 style="font-size:48px">Web application development</h1><p class="lead">Dashboards, portals and business systems that run in the browser, built around how your team actually works.</p></div><div class="btns" style="justify-content:flex-end"><a class="btn btn-p" href="#contact">Request this service</a></div></div>
+  </div></div>
+  <div class="sec"><div class="wrap split">
+    <div class="prose">
+      <h2>Problems it solves</h2>
+      <ul><li>Work tracked in spreadsheets and email that has outgrown them</li><li>Off-the-shelf software that doesn’t fit your process</li><li>Internal tools that only one person understands</li></ul>
+      <h2>What’s included</h2>
+      <ul><li>Requirements workshop and written scope</li><li>Data model, API and interface design</li><li>Authentication and role-based access</li><li>Automated tests and a reproducible environment</li><li>Documentation and handover</li></ul>
+      <h2>How it runs</h2>
+      <p>Discover, design, build, verify, support. You review working builds throughout rather than waiting for a final delivery.</p>
+      <h2>Technologies</h2>
+      <div class="tags"><span class="tag">React</span><span class="tag">TypeScript</span><span class="tag">FastAPI</span><span class="tag">PostgreSQL</span><span class="tag">Docker</span></div>
+      <p class="mut sm" style="margin-top:12px">Service content, including this list, is edited in the admin application.</p>
+    </div>
+    <div class="aside">
+      <div class="card"><h4>Request this service</h4><p class="sm" style="margin:6px 0 14px">Tell us about the project and we’ll reply to the email you give.</p><div class="fld"><label class="l" for="sv1">Email</label><input id="sv1" class="in" placeholder="you@company.com"></div><div class="fld"><label class="l" for="sv2">What do you need?</label><textarea id="sv2" class="ta" style="min-height:90px"></textarea></div><a class="btn btn-p" style="width:100%" href="#sent">Send request</a></div>
+      <div class="card"><h4>Related services</h4><ul class="check" style="margin-top:10px"><li><a href="#service">API development and integration</a></li><li><a href="#service">Performance optimisation</a></li><li><a href="#service">Monthly maintenance packages</a></li></ul></div>
+    </div>
+  </div></div>
+</section>
+
+<!-- =====================================================================
+     PUBLIC: PROJECTS
+===================================================================== -->
+<section class="screen" id="projects" data-app="web" data-nav="projects">
+  <div class="page-h"><div class="wrap"><h1>Projects</h1><p class="lead">Software SAVEXA has built, improved or is building. Only projects approved for public view are listed.</p></div></div>
+  <div class="sec" style="padding-top:40px"><div class="wrap">
+    <div class="filters">
+      <input class="in" placeholder="Search projects" aria-label="Search projects">
+      <select class="sel" aria-label="Category"><option>All categories</option><option>Websites</option><option>Web applications</option><option>Mobile applications</option><option>Business management systems</option><option>Custom software</option><option>API integrations</option><option>Maintenance and enhancements</option></select>
+      <select class="sel" aria-label="Status"><option>Any status</option><option>Completed</option><option>In progress</option><option>On hold</option><option>Available for collaboration</option></select>
+      <select class="sel" aria-label="Technology"><option>Any technology</option><option>React</option><option>FastAPI</option><option>PostgreSQL</option></select>
+    </div>
+    <div class="g3" data-fill="projects6"></div>
+    <nav class="pager" aria-label="Pagination"><a href="#projects" aria-current="page">1</a><a href="#projects">2</a><a href="#projects">3</a><a href="#projects">Next</a></nav>
+  </div></div>
+</section>
+
+<section class="screen" id="project" data-app="web" data-nav="projects">
+  <div class="page-h"><div class="wrap">
+    <div class="crumbs"><a href="#projects">Projects</a> / Business management platform</div>
+    <div class="tags" style="margin-bottom:14px"><span class="chip st-done dot">Completed</span><span class="chip">Business management systems</span></div>
+    <h1 style="font-size:48px">Business management platform</h1><p class="lead">A short description approved for public view appears here.</p>
+  </div></div>
+  <div class="sec" style="padding-top:48px"><div class="wrap">
+    <div class="thumb wide" style="--h:200"><span class="smp">Sample cover image</span><i data-i="layers" data-s="54"></i></div>
+    <div class="split" style="margin-top:48px">
+      <div class="prose">
+        <h2>Overview</h2><p>Detailed description, written for a visitor who has never seen the project.</p>
+        <h2>Objectives</h2><ul><li>Objective one</li><li>Objective two</li></ul>
+        <h2>Challenges</h2><p>What made the project difficult, in plain language.</p>
+        <h2>Solutions implemented</h2><p>How the team addressed each challenge.</p>
+        <h2>Key features</h2><ul><li>Feature one</li><li>Feature two</li><li>Feature three</li></ul>
+        <h2>Screenshots</h2>
+        <div class="shots" style="margin-bottom:12px"><div class="thumb" style="--h:190;border-radius:10px"><span class="smp">Screenshot</span></div><div class="thumb" style="--h:210;border-radius:10px"><span class="smp">Screenshot</span></div><div class="thumb" style="--h:170;border-radius:10px"><span class="smp">Screenshot</span></div></div>
+      </div>
+      <div class="aside">
+        <div class="card"><h4>Project details</h4><div class="meta" style="margin-top:8px"><div><span>Status</span><span class="chip st-done dot">Completed</span></div><div><span>Category</span><span>Business management</span></div><div><span>Started</span><span>Month YYYY</span></div><div><span>Completed</span><span>Month YYYY</span></div><div><span>Client</span><span class="mut">Shown only if authorised</span></div></div>
+          <div class="tags" style="margin-top:14px"><span class="tag">React</span><span class="tag">FastAPI</span><span class="tag">PostgreSQL</span></div>
+          <div class="btns" style="margin-top:16px"><a class="btn btn-g btn-s" href="#project">Live site</a><a class="btn btn-g btn-s" href="#project">GitHub</a></div></div>
+        <div class="card"><h4>Related case study</h4><p class="sm" style="margin:6px 0 12px">How the platform was designed and built.</p><a class="btn btn-p btn-s" href="#casestudy">Read the case study</a></div>
+      </div>
+    </div>
+    <div class="sh" style="margin-top:64px"><h2>Related projects</h2></div>
+    <div class="g3" data-fill="projects3b"></div>
+  </div></div>
+</section>
+
+<!-- =====================================================================
+     PUBLIC: CASE STUDIES
+===================================================================== -->
+<section class="screen" id="casestudies" data-app="web" data-nav="projects">
+  <div class="page-h"><div class="wrap"><h1>Case studies</h1><p class="lead">A closer look at how selected projects were designed and built.</p></div></div>
+  <div class="sec"><div class="wrap">
+    <a class="card" href="#casestudy" style="padding:0;overflow:hidden"><div class="split even" style="gap:0"><div class="thumb" style="--h:200;aspect-ratio:auto;min-height:260px"><span class="smp">Sample cover</span><i data-i="layers" data-s="54"></i></div><div style="padding:36px;display:grid;gap:12px;align-content:center"><span class="chip st-done dot" style="justify-self:start">Completed</span><h2>Business management platform</h2><p>One-paragraph summary of the problem and the approach.</p><div class="tags"><span class="tag">React</span><span class="tag">FastAPI</span><span class="tag">PostgreSQL</span></div></div></div></a>
+    <div class="g3" style="margin-top:20px" data-fill="projects3c"></div>
+  </div></div>
+</section>
+
+<section class="screen" id="casestudy" data-app="web" data-nav="projects">
+  <div class="page-h"><div class="wrap"><div class="crumbs"><a href="#casestudies">Case studies</a> / Business management platform</div><h1 style="font-size:48px">Business management platform</h1><p class="lead">How the team approached the problem, step by step.</p></div></div>
+  <div class="sec"><div class="wrap split">
+    <div class="prose">
+      <h2 id="p1">The problem</h2><p>The client’s business requirement, as agreed for publication.</p>
+      <h2 id="p2">Initial challenges</h2><ul><li>Challenge one</li><li>Challenge two</li></ul>
+      <h2 id="p3">Proposed solution</h2><p>The approach we recommended and why.</p>
+      <h2 id="p4">System architecture</h2>
+      <div class="arch"><div class="lane"><div class="box">Browser</div><div class="box">API</div><div class="box">PostgreSQL</div></div><div class="sep">Diagram uploaded in the admin app replaces this placeholder.</div></div>
+      <h2 id="p5" style="margin-top:40px">Development process</h2><p>How the work was planned, built and reviewed.</p>
+      <h2 id="p6">Important features</h2><ul><li>Feature one</li><li>Feature two</li></ul>
+      <h2 id="p7">Results</h2>
+      <div class="empty" style="margin-bottom:14px"><span class="ib"><i data-i="chart" data-s="20"></i></span><p class="sm" style="max-width:52ch">This block appears only when verified, client-approved outcomes are entered. With none, the section is hidden.</p></div>
+      <h2 id="p8">Screenshots</h2><div class="shots"><div class="thumb" style="--h:190;border-radius:10px"><span class="smp">Screenshot</span></div><div class="thumb" style="--h:210;border-radius:10px"><span class="smp">Screenshot</span></div><div class="thumb" style="--h:170;border-radius:10px"><span class="smp">Screenshot</span></div></div>
+    </div>
+    <div class="aside"><div class="card"><h4>On this page</h4><nav class="toc" style="margin-top:10px"><a href="#casestudy">The problem</a><a href="#casestudy">Challenges</a><a href="#casestudy">Solution</a><a href="#casestudy">Architecture</a><a href="#casestudy">Process</a><a href="#casestudy">Features</a><a href="#casestudy">Results</a></nav></div><div class="card"><h4>Technologies</h4><div class="tags" style="margin-top:10px"><span class="tag">React</span><span class="tag">FastAPI</span><span class="tag">PostgreSQL</span><span class="tag">Docker</span></div></div><div class="card"><h4>Related project</h4><a class="btn btn-g btn-s" style="margin-top:10px" href="#project">View project</a></div></div>
+  </div></div>
+</section>
+
+<!-- =====================================================================
+     PUBLIC: PRODUCTS
+===================================================================== -->
+<section class="screen" id="products" data-app="web" data-nav="products">
+  <div class="page-h"><div class="wrap"><h1>Products</h1><p class="lead">Software SAVEXA develops and releases under its own name.</p></div></div>
+  <div class="sec"><div class="wrap">
+    <div class="filters"><div class="pills"><button class="pill" aria-pressed="true">All</button><button class="pill" aria-pressed="false">Released</button><button class="pill" aria-pressed="false">Beta</button><button class="pill" aria-pressed="false">In development</button><button class="pill" aria-pressed="false">Maintenance</button></div></div>
+    <div class="g2" data-fill="products2"></div>
+    <p class="legend" style="margin-top:16px">Released products have a solid card. Products still being built use a dashed outline.</p>
+  </div></div>
+</section>
+
+<section class="screen" id="product" data-app="web" data-nav="products">
+  <div class="page-h"><div class="wrap"><div class="crumbs"><a href="#products">Products</a> / Product name</div>
+    <div class="prod"><div class="logo-sq"><i data-i="box" data-s="28"></i></div><div><div class="tags" style="margin-bottom:10px"><span class="chip st-done dot">Released</span><span class="chip">Category</span></div><h1 style="font-size:46px">Product name</h1><p class="lead" style="margin-top:8px">One-line description of what the product does.</p></div></div>
+    <div class="btns" style="margin-top:24px"><a class="btn btn-p" href="#product">Visit product website</a><a class="btn btn-g" href="#product">Documentation</a></div>
+  </div></div>
+  <div class="sec"><div class="wrap split">
+    <div class="prose"><h2>About the product</h2><p>Full description.</p><h2>Main features</h2><ul><li>Feature one</li><li>Feature two</li><li>Feature three</li></ul><h2>Screenshots</h2><div class="shots"><div class="thumb" style="--h:180;border-radius:10px"><span class="smp">Screenshot</span></div><div class="thumb" style="--h:200;border-radius:10px"><span class="smp">Screenshot</span></div><div class="thumb" style="--h:160;border-radius:10px"><span class="smp">Screenshot</span></div></div></div>
+    <div class="aside"><div class="card"><h4>Product details</h4><div class="meta" style="margin-top:8px"><div><span>Status</span><span class="chip st-done dot">Released</span></div><div><span>Release date</span><span>Month YYYY</span></div><div><span>Website</span><span>link</span></div><div><span>Docs</span><span>link</span></div></div><div class="tags" style="margin-top:14px"><span class="tag">Technology</span><span class="tag">Technology</span></div></div></div>
+  </div></div>
+</section>
+
+<!-- =====================================================================
+     PUBLIC: UPDATES (ongoing + company updates)
+===================================================================== -->
+<section class="screen" id="updates" data-app="web" data-nav="updates">
+  <div class="page-h"><div class="wrap"><h1>Updates</h1><p class="lead">What SAVEXA is building now, and what recently shipped. Only information approved for public view appears here.</p></div></div>
+  <div class="sec"><div class="wrap">
+    <div class="sh"><h2>In progress now</h2></div>
+    <div class="g2">
+      <div class="card"><div class="tags" style="margin-bottom:10px"><span class="chip st-prog dot">In progress</span><span class="chip">Product</span></div><h3>Project or product name</h3><p style="margin:8px 0 16px" class="sm">Public summary of what is being built.</p><ul class="check"><li><i data-i="check" data-s="16"></i>Milestone completed</li><li><i data-i="check" data-s="16"></i>Milestone completed</li><li><i data-i="clock" data-s="16"></i>Next milestone</li></ul></div>
+      <div class="card"><div class="tags" style="margin-bottom:10px"><span class="chip st-prog dot">In progress</span><span class="chip">Web application</span></div><h3>Project or product name</h3><p style="margin:8px 0 16px" class="sm">Public summary of what is being built.</p><ul class="check"><li><i data-i="check" data-s="16"></i>Milestone completed</li><li><i data-i="clock" data-s="16"></i>Next milestone</li></ul></div>
+    </div>
+  </div></div>
+  <div class="sec alt"><div class="wrap">
+    <div class="row-between"><div class="sh"><h2>Timeline</h2></div><div class="pills"><button class="pill" aria-pressed="true">All</button><button class="pill" aria-pressed="false">Project updates</button><button class="pill" aria-pressed="false">Product releases</button><button class="pill" aria-pressed="false">Milestones</button><button class="pill" aria-pressed="false">Company news</button></div></div>
+    <div class="ulist" data-fill="updates6"></div>
+    <nav class="pager"><a href="#updates" aria-current="page">1</a><a href="#updates">2</a><a href="#updates">Next</a></nav>
+  </div></div>
+</section>
+
+<!-- =====================================================================
+     PUBLIC: TECHNOLOGY
+===================================================================== -->
+<section class="screen" id="tech" data-app="web" data-nav="home">
+  <div class="page-h"><div class="wrap"><h1>Technology stack</h1><p class="lead">What we build with. Only technologies the team works with are listed.</p></div></div>
+  <div class="sec"><div class="wrap">
+    <div class="tgrp"><div><h3>Frontend</h3></div><div class="titems"><span class="titem"><i data-i="code" data-s="16"></i>React</span><span class="titem"><i data-i="code" data-s="16"></i>TypeScript</span><span class="titem"><i data-i="code" data-s="16"></i>Vite</span><span class="titem"><i data-i="code" data-s="16"></i>Tailwind CSS</span><span class="titem"><i data-i="code" data-s="16"></i>TanStack Query</span></div></div>
+    <div class="tgrp"><div><h3>Backend</h3></div><div class="titems"><span class="titem"><i data-i="server" data-s="16"></i>Python</span><span class="titem"><i data-i="server" data-s="16"></i>FastAPI</span><span class="titem"><i data-i="server" data-s="16"></i>SQLAlchemy</span><span class="titem"><i data-i="server" data-s="16"></i>Alembic</span></div></div>
+    <div class="tgrp"><div><h3>Mobile</h3></div><div class="titems"><span class="titem"><i data-i="phone" data-s="16"></i>Android</span></div></div>
+    <div class="tgrp"><div><h3>Databases</h3></div><div class="titems"><span class="titem"><i data-i="db" data-s="16"></i>PostgreSQL</span></div></div>
+    <div class="tgrp"><div><h3>DevOps</h3></div><div class="titems"><span class="titem"><i data-i="box" data-s="16"></i>Docker</span><span class="titem"><i data-i="box" data-s="16"></i>Docker Compose</span><span class="titem"><i data-i="box" data-s="16"></i>Git</span></div></div>
+    <div class="tgrp"><div><h3>Cloud and infrastructure</h3></div><div><div class="empty" style="padding:18px;justify-items:start;text-align:left"><p class="sm">No technologies listed in this group yet. Groups with no entries are hidden on the live site.</p></div></div></div>
+    <div class="tgrp"><div><h3>AI and automation</h3></div><div><div class="empty" style="padding:18px;justify-items:start;text-align:left"><p class="sm">No technologies listed in this group yet. Groups with no entries are hidden on the live site.</p></div></div></div>
+  </div></div>
+</section>
+
+<!-- =====================================================================
+     PUBLIC: BLOG
+===================================================================== -->
+<section class="screen" id="blog" data-app="web" data-nav="blog">
+  <div class="page-h"><div class="wrap"><h1>Insights</h1><p class="lead">Tutorials, engineering notes and company news.</p></div></div>
+  <div class="sec" style="padding-top:40px"><div class="wrap">
+    <div class="filters"><input class="in" placeholder="Search articles" aria-label="Search articles"><div class="pills"><button class="pill" aria-pressed="true">All</button><button class="pill" aria-pressed="false">Tutorials</button><button class="pill" aria-pressed="false">Engineering</button><button class="pill" aria-pressed="false">Company news</button></div></div>
+    <a class="card" href="#post" style="padding:0;overflow:hidden;margin-bottom:20px"><div class="split even" style="gap:0"><div class="thumb" style="--h:180;aspect-ratio:auto;min-height:240px"><span class="smp">Sample cover</span><i data-i="book" data-s="48"></i></div><div style="padding:32px;display:grid;gap:10px;align-content:center"><span class="chip" style="justify-self:start">Engineering</span><h2 style="font-size:28px">Featured article title</h2><p>Article excerpt in one or two sentences.</p><span class="mut sm">Month DD, YYYY · 6 min read</span></div></div></a>
+    <div class="g3" data-fill="posts6"></div>
+    <nav class="pager"><a href="#blog" aria-current="page">1</a><a href="#blog">2</a><a href="#blog">Next</a></nav>
+  </div></div>
+</section>
+
+<section class="screen" id="post" data-app="web" data-nav="blog">
+  <div class="page-h"><div class="wrap" style="max-width:820px"><div class="crumbs"><a href="#blog">Insights</a> / Article</div><div class="tags" style="margin-bottom:12px"><span class="chip">Engineering</span></div><h1 style="font-size:44px">Article title goes here</h1><p class="mut sm" style="margin-top:14px">Author name · Month DD, YYYY · 6 min read</p></div></div>
+  <div class="sec" style="padding-top:48px"><div class="wrap split">
+    <div class="prose"><div class="thumb wide" style="--h:180;margin-bottom:32px"><span class="smp">Sample cover</span></div><h2>First heading</h2><p>Article body. Line length stays near 65 characters for comfortable reading.</p><p>Another paragraph of the article.</p><h2>Second heading</h2><p>More content, code samples and images appear here.</p><div class="tags" style="margin-top:28px"><span class="tag">fastapi</span><span class="tag">postgresql</span><span class="tag">architecture</span></div></div>
+    <div class="aside"><div class="card"><h4>In this article</h4><nav class="toc" style="margin-top:10px"><a href="#post">First heading</a><a href="#post">Second heading</a></nav></div><div class="card"><h4>Related articles</h4><ul class="check" style="margin-top:10px"><li><a href="#post">Related article title</a></li><li><a href="#post">Related article title</a></li></ul></div></div>
+  </div></div>
+</section>
+
+<!-- =====================================================================
+     PUBLIC: CONTACT
+===================================================================== -->
+<section class="screen" id="contact" data-app="web" data-nav="contact">
+  <div class="page-h"><div class="wrap"><h1>Start a project</h1><p class="lead">Tell us what you need. A paragraph is enough to begin.</p></div></div>
+  <div class="sec" style="padding-top:48px"><div class="wrap split">
+    <div class="card" style="padding:32px">
+      <div class="cols2"><div class="fld"><label class="l" for="c1">Full name</label><input id="c1" class="in"></div><div class="fld"><label class="l" for="c2">Email</label><input id="c2" class="in" type="email"></div></div>
+      <div class="cols2"><div class="fld"><label class="l" for="c3">Phone <span class="mut">(optional)</span></label><input id="c3" class="in"></div><div class="fld"><label class="l" for="c4">Company <span class="mut">(optional)</span></label><input id="c4" class="in"></div></div>
+      <div class="fld"><span class="l" id="pt">Project type</span>
+        <div class="opts" role="radiogroup" aria-labelledby="pt"><label class="opt on"><input type="radio" name="pt" checked>New website</label><label class="opt"><input type="radio" name="pt">Web application</label><label class="opt"><input type="radio" name="pt">Android application</label><label class="opt"><input type="radio" name="pt">Complete software product</label><label class="opt"><input type="radio" name="pt">Bug fixing</label><label class="opt"><input type="radio" name="pt">Feature enhancement</label><label class="opt"><input type="radio" name="pt">Monthly maintenance</label><label class="opt"><input type="radio" name="pt">Other</label></div></div>
+      <div class="cols2"><div class="fld"><label class="l" for="c5">Budget range <span class="mut">(optional)</span></label><select id="c5" class="sel"><option>Prefer not to say</option></select></div><div class="fld"><label class="l" for="c6">Preferred contact method</label><select id="c6" class="sel"><option>Email</option><option>Phone</option><option>WhatsApp</option></select></div></div>
+      <div class="fld"><label class="l" for="c7">Project description</label><textarea id="c7" class="ta" placeholder="What do you want to build or fix? Who is it for?"></textarea><span class="hint">At least 30 characters.</span></div>
+      <div class="fld"><span class="l">Attachment <span class="mut">(optional)</span></span><div class="drop">Drop a file here or browse. PDF, PNG, JPG or DOCX, up to 10 MB.</div></div>
+      <input type="text" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
+      <div class="fld"><div class="drop" style="padding:12px">Spam check (provider-independent widget) renders here</div></div>
+      <div class="btns"><a class="btn btn-p" href="#sent">Send inquiry</a><a class="btn btn-g" href="#contact">Clear form</a></div>
+    </div>
+    <div class="aside">
+      <div class="card"><h4>Contact details</h4><div class="meta" style="margin-top:8px"><div><span>Email</span><span>from Settings</span></div><div><span>Phone</span><span>from Settings</span></div></div><div class="tags" style="margin-top:14px"><span class="tag">LinkedIn</span><span class="tag">GitHub</span><span class="tag">Facebook</span></div></div>
+      <div class="card"><h4>What happens next</h4><ul class="check" style="margin-top:10px"><li><i data-i="check" data-s="16"></i>A team member reads your inquiry.</li><li><i data-i="check" data-s="16"></i>We reply by your preferred method, and may ask questions.</li><li><i data-i="check" data-s="16"></i>If it’s a fit, we scope the work and send a proposal.</li></ul></div>
+    </div>
+  </div></div>
+</section>
+
+<section class="screen" id="sent" data-app="web" data-nav="contact">
+  <div class="sec"><div class="wrap" style="max-width:640px">
+    <div class="alert ok" style="padding:24px"><i data-i="check" data-s="22"></i><div><b style="font-size:20px">Inquiry received</b><span>Thank you. Your reference is <b style="display:inline;color:#fff">generated by the API</b>. A team member will read it and reply by your preferred contact method.</span></div></div>
+    <h3 style="margin:36px 0 12px">Other states on this form</h3>
+    <div style="display:grid;gap:12px"><div class="alert bad"><i data-i="alert" data-s="18"></i><div><b>Check the highlighted fields</b><span>Email and project description need attention before we can send this.</span></div></div><div class="alert bad"><i data-i="alert" data-s="18"></i><div><b>Too many requests</b><span>Please wait a few minutes before sending another inquiry.</span></div></div><div class="alert bad"><i data-i="alert" data-s="18"></i><div><b>File not accepted</b><span>Attachments must be PDF, PNG, JPG or DOCX and no larger than 10 MB.</span></div></div></div>
+    <div class="btns" style="margin-top:28px"><a class="btn btn-p" href="#home">Back to home</a><a class="btn btn-g" href="#projects">Explore our work</a></div>
+  </div></div>
+</section>
+
+<section class="screen" id="notfound" data-app="web" data-nav="">
+  <div class="sec"><div class="wrap" style="max-width:560px;text-align:center"><div class="empty"><span class="ib"><i data-i="search" data-s="20"></i></span><h1 style="font-size:40px">Page not found</h1><p>The page may have moved, or it’s no longer public. Try one of these instead.</p><div class="btns" style="justify-content:center;margin-top:8px"><a class="btn btn-p" href="#home">Home</a><a class="btn btn-g" href="#projects">Projects</a><a class="btn btn-g" href="#contact">Contact</a></div></div></div></div>
+</section>
+
+<!-- =====================================================================
+     ADMIN: LOGIN
+===================================================================== -->
+<section class="screen" id="a-login" data-app="bare">
+  <div class="login">
+    <div><a class="logo" data-logo></a><div><h2 style="font-size:32px">SAVEXA administration</h2><p style="margin-top:10px;max-width:42ch">Manage projects, products, content and inquiries. Access is by invitation only.</p></div><p class="sm mut">Authorised team members only. Sign-in attempts are logged.</p></div>
+    <div>
+      <form onsubmit="return false">
+        <h2 style="font-size:26px;margin-bottom:18px">Sign in</h2>
+        <div class="alert bad" style="margin-bottom:14px"><i data-i="alert" data-s="18"></i><div><b>Email or password is incorrect</b><span>After several failed attempts the account is temporarily locked.</span></div></div>
+        <div class="fld"><label class="l" for="l1">Email</label><input id="l1" class="in" placeholder="you@company.com"></div>
+        <div class="fld"><label class="l" for="l2">Password</label><input id="l2" class="in" type="password" value="password"></div>
+        <a class="btn btn-p" href="#a-dashboard" style="width:100%">Sign in</a>
+        <p class="sm mut" style="margin-top:14px">Forgot your password? Ask a Super Admin to reset it.</p>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- =====================================================================
+     ADMIN: DASHBOARD
+===================================================================== -->
+<section class="screen" id="a-dashboard" data-app="admin" data-nav="a-dashboard" data-title="Dashboard">
+  <div class="ah"><div><h1>Dashboard</h1><p class="mut">Sample data shown. Live values come from the dashboard endpoint.</p></div><div class="btns"><a class="btn btn-g btn-s" href="#a-project-edit">New project</a><a class="btn btn-p btn-s" href="#a-updates">Post an update</a></div></div>
+  <div class="kpis">
+    <div class="kpi"><small>Total projects</small><b>0</b></div><div class="kpi"><small>Completed</small><b>0</b></div><div class="kpi"><small>Active</small><b>0</b></div>
+    <div class="kpi"><small>Published products</small><b>0</b></div><div class="kpi hl"><small>New inquiries</small><b>0</b></div><div class="kpi"><small>Pending inquiries</small><b>0</b></div>
+  </div>
+  <div class="dgrid">
+    <div class="panel"><header><h3>Inquiries per month</h3><select class="sel" style="width:auto;padding:5px 8px;font-size:13px"><option>Last 12 months</option></select></header><div class="pb" style="padding-bottom:36px"><div class="barchart"><div style="height:20%"><span>J</span></div><div style="height:35%"><span>F</span></div><div style="height:30%"><span>M</span></div><div style="height:55%"><span>A</span></div><div style="height:45%"><span>M</span></div><div style="height:70%"><span>J</span></div><div style="height:60%"><span>J</span></div><div style="height:40%"><span>A</span></div><div style="height:75%"><span>S</span></div><div style="height:65%"><span>O</span></div><div style="height:85%"><span>N</span></div><div style="height:50%"><span>D</span></div></div></div></div>
+    <div class="panel"><header><h3>Inquiry pipeline</h3></header><div class="pb"><div class="funnel"><div>New<i style="width:90%"></i><span>0</span></div><div>Reviewed<i style="width:70%"></i><span>0</span></div><div>Contacted<i style="width:55%"></i><span>0</span></div><div>Proposal sent<i style="width:35%"></i><span>0</span></div><div>In discussion<i style="width:25%"></i><span>0</span></div><div>Converted<i style="width:15%"></i><span>0</span></div></div></div></div>
+  </div>
+  <div class="dgrid">
+    <div class="panel"><header><h3>Recent updates</h3><a class="btn btn-g btn-s" href="#a-updates">Manage</a></header><div data-fill="admin-updates"></div></div>
+    <div class="panel"><header><h3>Recent activity</h3><a class="btn btn-g btn-s" href="#a-audit">Audit log</a></header><div class="pb"><div class="tl"><div><span>Admin published a project<small>Today, 10:42</small></span></div><div><span>Editor saved a draft update<small>Today, 09:15</small></span></div><div><span>Super Admin changed a user’s role<small>Yesterday</small></span></div><div><span>Admin changed an inquiry status<small>Yesterday</small></span></div></div></div></div>
+  </div>
+</section>
+
+<!-- =====================================================================
+     ADMIN: PROJECTS (list)
+===================================================================== -->
+<section class="screen" id="a-projects" data-app="admin" data-nav="a-projects" data-title="Projects">
+  <div class="ah"><div><h1>Projects</h1><p class="mut">Project status and publication are separate. A project appears publicly only when it is published and public.</p></div><a class="btn btn-p btn-s" href="#a-project-edit"><i data-i="plus" data-s="15"></i>New project</a></div>
+  <div class="filters" style="margin:0"><input class="in" placeholder="Search projects" aria-label="Search"><select class="sel" aria-label="Status"><option>Any status</option><option>Completed</option><option>In progress</option><option>On hold</option><option>Available for collaboration</option></select><select class="sel" aria-label="Publication"><option>Any publication</option><option>Draft</option><option>In review</option><option>Published</option><option>Archived</option></select><select class="sel" aria-label="Visibility"><option>Any visibility</option><option>Public</option><option>Private</option></select></div>
+  <div class="panel tblw"><table class="tbl"><thead><tr><th>Project</th><th>Status</th><th>Publication</th><th>Visibility</th><th>Category</th><th>Updated</th><th></th></tr></thead><tbody>
+    <tr><td><div style="display:flex;gap:12px;align-items:center"><div class="thumb th" style="--h:200"></div>Business management platform</div></td><td><span class="chip st-done dot">Completed</span></td><td><span class="chip st-done">Published</span></td><td><span class="chip">Public</span></td><td>Business systems</td><td>Today</td><td><div class="act"><a class="ibtn" href="#a-project-edit" aria-label="Edit"><i data-i="edit" data-s="15"></i></a><button class="ibtn" aria-label="Delete"><i data-i="trash" data-s="15"></i></button></div></td></tr>
+    <tr><td><div style="display:flex;gap:12px;align-items:center"><div class="thumb th" style="--h:170"></div>Corporate website</div></td><td><span class="chip st-done dot">Completed</span></td><td><span class="chip st-done">Published</span></td><td><span class="chip st-off">Private</span></td><td>Websites</td><td>2 days ago</td><td><div class="act"><a class="ibtn" href="#a-project-edit" aria-label="Edit"><i data-i="edit" data-s="15"></i></a><button class="ibtn" aria-label="Delete"><i data-i="trash" data-s="15"></i></button></div></td></tr>
+    <tr><td><div style="display:flex;gap:12px;align-items:center"><div class="thumb th" style="--h:230"></div>Field service Android app</div></td><td><span class="chip st-prog dot">In progress</span></td><td><span class="chip st-hold">In review</span></td><td><span class="chip">Public</span></td><td>Mobile</td><td>3 days ago</td><td><div class="act"><a class="ibtn" href="#a-project-edit" aria-label="Edit"><i data-i="edit" data-s="15"></i></a><button class="ibtn" aria-label="Delete"><i data-i="trash" data-s="15"></i></button></div></td></tr>
+    <tr><td><div style="display:flex;gap:12px;align-items:center"><div class="thumb th" style="--h:150"></div>Legacy app modernisation</div></td><td><span class="chip st-hold dot">On hold</span></td><td><span class="chip st-off">Draft</span></td><td><span class="chip st-off">Private</span></td><td>Maintenance</td><td>Last week</td><td><div class="act"><a class="ibtn" href="#a-project-edit" aria-label="Edit"><i data-i="edit" data-s="15"></i></a><button class="ibtn" aria-label="Delete"><i data-i="trash" data-s="15"></i></button></div></td></tr>
+  </tbody></table></div>
+  <div class="legend">Row 2 is completed and published but private: the client withdrew consent, so it is hidden from the public site without losing its content.</div>
+</section>
+
+<!-- =====================================================================
+     ADMIN: PROJECT EDITOR
+===================================================================== -->
+<section class="screen" id="a-project-edit" data-app="admin" data-nav="a-projects" data-title="Edit project">
+  <div class="ah"><div><div class="crumbs" style="margin:0 0 4px"><a href="#a-projects">Projects</a> / Edit</div><h1>Business management platform</h1></div><div class="btns"><a class="btn btn-g btn-s" href="#project">Preview</a><a class="btn btn-g btn-s" href="#a-project-edit">Save draft</a><a class="btn btn-p btn-s" href="#a-projects">Publish</a></div></div>
+  <div class="tabs"><a href="#a-project-edit" aria-current="true">General</a><a href="#a-project-edit">Content</a><a href="#a-project-edit">Media</a><a href="#a-project-edit">Technologies</a><a href="#a-project-edit">Case study</a><a href="#a-project-edit">SEO</a></div>
+  <div class="edit">
+    <div style="display:grid;gap:18px">
+      <div class="panel"><header><h3>General</h3></header><div class="pb">
+        <div class="cols2"><div class="fld"><label class="l" for="p1">Project name</label><input id="p1" class="in" value="Business management platform"></div><div class="fld"><label class="l" for="p2">URL slug</label><input id="p2" class="in" value="business-management-platform"></div></div>
+        <div class="fld"><label class="l" for="p3">Short description</label><input id="p3" class="in" value="Shown on cards and in search results."><span class="hint">Up to 160 characters.</span></div>
+        <div class="cols2"><div class="fld"><label class="l" for="p4">Category</label><select id="p4" class="sel"><option>Business management systems</option></select></div><div class="fld"><label class="l" for="p5">Project status</label><select id="p5" class="sel"><option>Completed</option><option>In progress</option><option>On hold</option><option>Available for collaboration</option></select></div></div>
+        <div class="cols2"><div class="fld"><label class="l" for="p6">Start date</label><input id="p6" class="in" type="date"></div><div class="fld"><label class="l" for="p7">Completion date</label><input id="p7" class="in" type="date"></div></div>
+        <div class="cols2"><div class="fld"><label class="l" for="p8">Live website URL</label><input id="p8" class="in" placeholder="https://"></div><div class="fld"><label class="l" for="p9">GitHub URL <span class="mut">(public repos only)</span></label><input id="p9" class="in" placeholder="https://github.com/"></div></div>
+      </div></div>
+      <div class="panel"><header><h3>Detailed description</h3></header><div class="pb"><div class="rte"><div class="tb"><button>B</button><button><i>I</i></button><button>H2</button><button>List</button><button>Link</button><button>Image</button></div><div class="bd">Rich-text body. Content is sanitised on the server before it is stored.</div></div></div></div>
+      <div class="panel"><header><h3>Objectives, challenges, solutions, features</h3><button class="btn btn-g btn-s"><i data-i="plus" data-s="14"></i>Add item</button></header><div class="pb" style="display:grid;gap:10px"><div class="lr" style="border:1px solid var(--ln);border-radius:8px"><span class="drag"><i data-i="grip" data-s="16"></i></span><div class="grow"><span class="chip">Objective</span> Objective text</div><button class="ibtn" aria-label="Remove"><i data-i="trash" data-s="15"></i></button></div><div class="lr" style="border:1px solid var(--ln);border-radius:8px"><span class="drag"><i data-i="grip" data-s="16"></i></span><div class="grow"><span class="chip">Feature</span> Feature text</div><button class="ibtn" aria-label="Remove"><i data-i="trash" data-s="15"></i></button></div></div></div>
+    </div>
+    <div style="display:grid;gap:18px">
+      <div class="panel"><header><h3>Publishing</h3></header><div class="pb">
+        <div class="wf" aria-label="Workflow"><span>Draft</span><span class="on">In review</span><span>Published</span></div>
+        <div class="fld"><label class="l" for="pp1">Publication</label><select id="pp1" class="sel"><option>In review</option><option>Draft</option><option>Published</option><option>Archived</option></select><span class="hint">Editors can submit for review. Admins publish.</span></div>
+        <div class="fld"><span class="l">Visibility</span><div class="sw on"><i></i>Public</div><span class="hint">Turn off to hide a published project immediately.</span></div>
+        <div class="fld"><span class="l">Disclosure approvals</span><label class="opt"><input type="checkbox" checked>Public description approved</label><label class="opt" style="margin-top:8px"><input type="checkbox">Client name may be shown</label><label class="opt" style="margin-top:8px"><input type="checkbox">Screenshots contain no private data</label></div>
+        <div class="expose"><b style="color:#fff">Public exposure</b><div class="r"><span>Published</span><span class="chip st-hold">No, in review</span></div><div class="r"><span>Public</span><span class="chip st-done">Yes</span></div><div class="r"><span>Client name</span><span class="chip st-off">Hidden</span></div></div>
+      </div></div>
+      <div class="panel"><header><h3>Search preview</h3></header><div class="pb"><div class="serp"><small>savexa.example › projects › business-management-platform</small><b>Business management platform | SAVEXA</b><p>Shown on cards and in search results.</p></div></div></div>
+      <div class="panel"><header><h3>Cover and thumbnail</h3></header><div class="pb"><div class="thumb" style="--h:200;border-radius:8px"><span class="smp">Cover</span></div><a class="btn btn-g btn-s" style="margin-top:12px" href="#a-media">Choose from media library</a><div class="fld" style="margin-top:12px;margin-bottom:0"><label class="l" for="alt1">Alt text</label><input id="alt1" class="in" placeholder="Describe the image"></div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- =====================================================================
+     ADMIN: CASE STUDY EDITOR
+===================================================================== -->
+<section class="screen" id="a-casestudy" data-app="admin" data-nav="a-casestudy" data-title="Case studies">
+  <div class="ah"><div><h1>Case study: Business management platform</h1><p class="mut">Each section is optional. Empty sections are hidden on the public page.</p></div><div class="btns"><a class="btn btn-g btn-s" href="#casestudy">Preview</a><a class="btn btn-p btn-s" href="#a-casestudy">Save changes</a></div></div>
+  <div class="edit">
+    <div style="display:grid;gap:14px">
+      <div class="panel"><header><h3>The problem</h3><span class="chip st-done">Filled</span></header><div class="pb"><div class="rte"><div class="tb"><button>B</button><button><i>I</i></button><button>List</button></div><div class="bd">Client problem or business requirement.</div></div></div></div>
+      <div class="panel"><header><h3>Initial challenges</h3><span class="chip st-done">Filled</span></header></div>
+      <div class="panel"><header><h3>Proposed solution</h3><span class="chip st-done">Filled</span></header></div>
+      <div class="panel"><header><h3>System architecture</h3><span class="chip st-off">Empty</span></header><div class="pb"><div class="drop">Upload a diagram image or paste a Mermaid definition</div></div></div>
+      <div class="panel"><header><h3>Development process</h3><span class="chip st-off">Empty</span></header></div>
+      <div class="panel"><header><h3>Important features</h3><span class="chip st-off">Empty</span></header></div>
+      <div class="panel"><header><h3>Results and outcomes</h3><span class="chip st-hold">Needs verification</span></header><div class="pb"><div class="alert info"><i data-i="info" data-s="18"></i><div><b>Verified outcomes only</b><span>Add a result only with a source and client approval. Unverified entries cannot be published.</span></div></div><div class="cols2" style="margin-top:12px"><div class="fld"><label class="l" for="r1">Outcome</label><input id="r1" class="in"></div><div class="fld"><label class="l" for="r2">Source or evidence</label><input id="r2" class="in"></div></div></div></div>
+      <div class="panel"><header><h3>Screenshots</h3><a class="btn btn-g btn-s" href="#a-media">Add from library</a></header></div>
+    </div>
+    <div style="display:grid;gap:18px"><div class="panel"><header><h3>Publishing</h3></header><div class="pb"><div class="fld"><label class="l" for="cs1">Publication</label><select id="cs1" class="sel"><option>Draft</option><option>In review</option><option>Published</option></select></div><div class="fld"><label class="l" for="cs2">Linked project</label><select id="cs2" class="sel"><option>Business management platform</option></select></div><div class="sw on"><i></i>Public</div></div></div><div class="panel"><header><h3>Related projects</h3></header><div class="pb"><span class="tag">Corporate website</span> <span class="tag">Field service app</span></div></div></div>
+  </div>
+</section>
+
+<!-- =====================================================================
+     ADMIN: PRODUCTS
+===================================================================== -->
+<section class="screen" id="a-products" data-app="admin" data-nav="a-products" data-title="Products">
+  <div class="ah"><div><h1>Products</h1></div><a class="btn btn-p btn-s" href="#a-products"><i data-i="plus" data-s="15"></i>New product</a></div>
+  <div class="edit" style="grid-template-columns:1fr 400px">
+    <div class="panel tblw"><table class="tbl"><thead><tr><th>Product</th><th>Status</th><th>Publication</th><th>Release</th><th></th></tr></thead><tbody>
+      <tr style="background:var(--sf2)"><td>Product name</td><td><span class="chip st-done dot">Released</span></td><td><span class="chip st-done">Published</span></td><td>Month YYYY</td><td><div class="act"><button class="ibtn" aria-label="Edit"><i data-i="edit" data-s="15"></i></button></div></td></tr>
+      <tr><td>Product name</td><td><span class="chip st-off dot">In development</span></td><td><span class="chip st-hold">In review</span></td><td>—</td><td><div class="act"><button class="ibtn" aria-label="Edit"><i data-i="edit" data-s="15"></i></button></div></td></tr>
+      <tr><td>Product name</td><td><span class="chip st-prog dot">Beta</span></td><td><span class="chip st-off">Draft</span></td><td>—</td><td><div class="act"><button class="ibtn" aria-label="Edit"><i data-i="edit" data-s="15"></i></button></div></td></tr>
+    </tbody></table></div>
+    <div class="panel"><header><h3>Edit product</h3><button class="ibtn" aria-label="Close"><i data-i="x" data-s="15"></i></button></header><div class="pb">
+      <div class="fld"><label class="l" for="pr1">Name</label><input id="pr1" class="in" value="Product name"></div>
+      <div class="cols2"><div class="fld"><label class="l" for="pr2">Status</label><select id="pr2" class="sel"><option>Released</option><option>Beta</option><option>In development</option><option>Maintenance</option><option>Discontinued</option></select></div><div class="fld"><label class="l" for="pr3">Release date</label><input id="pr3" class="in" type="date"></div></div>
+      <div class="fld"><label class="l" for="pr4">Description</label><textarea id="pr4" class="ta" style="min-height:80px"></textarea></div>
+      <div class="fld"><span class="l">Features</span><div class="lr" style="border:1px solid var(--ln);border-radius:8px;padding:8px 10px"><span class="drag"><i data-i="grip" data-s="16"></i></span><div class="grow">Feature one</div><button class="ibtn" aria-label="Remove"><i data-i="trash" data-s="15"></i></button></div><button class="btn btn-g btn-s" style="margin-top:8px">Add feature</button></div>
+      <div class="fld"><span class="l">Logo and screenshots</span><div class="drop">Choose from media library</div></div>
+      <div class="cols2"><div class="fld"><label class="l" for="pr5">Website</label><input id="pr5" class="in"></div><div class="fld"><label class="l" for="pr6">Documentation</label><input id="pr6" class="in"></div></div>
+      <div class="btns"><a class="btn btn-p btn-s" href="#a-products">Publish</a><a class="btn btn-g btn-s" href="#a-products">Save draft</a></div>
+    </div></div>
+  </div>
+</section>
+
+<!-- =====================================================================
+     ADMIN: SERVICES
+===================================================================== -->
+<section class="screen" id="a-services" data-app="admin" data-nav="a-services" data-title="Services">
+  <div class="ah"><div><h1>Services</h1><p class="mut">Drag to reorder. The order here is the order on the public Services page.</p></div><a class="btn btn-p btn-s" href="#a-services"><i data-i="plus" data-s="15"></i>New service</a></div>
+  <div class="panel" data-fill="admin-services"></div>
+</section>
+
+<!-- =====================================================================
+     ADMIN: UPDATES
+===================================================================== -->
+<section class="screen" id="a-updates" data-app="admin" data-nav="a-updates" data-title="Updates">
+  <div class="ah"><div><h1>Updates</h1></div><a class="btn btn-p btn-s" href="#a-updates"><i data-i="plus" data-s="15"></i>New update</a></div>
+  <div class="edit">
+    <div class="panel"><header><h3>All updates</h3><div class="pills"><button class="pill" aria-pressed="true">All</button><button class="pill" aria-pressed="false">Drafts</button><button class="pill" aria-pressed="false">Published</button></div></header><div data-fill="admin-updates"></div></div>
+    <div class="panel"><header><h3>Compose update</h3></header><div class="pb">
+      <div class="fld"><label class="l" for="u1">Title</label><input id="u1" class="in"></div>
+      <div class="fld"><label class="l" for="u2">Category</label><select id="u2" class="sel"><option>Project update</option><option>Product announcement</option><option>Company news</option><option>Milestone</option><option>New service</option></select></div>
+      <div class="fld"><label class="l" for="u3">Related project or product</label><select id="u3" class="sel"><option>None</option></select></div>
+      <div class="fld"><label class="l" for="u4">Description</label><textarea id="u4" class="ta" style="min-height:90px"></textarea></div>
+      <div class="fld"><span class="l">Cover image</span><div class="drop">Choose from media library</div></div>
+      <div class="alert info" style="margin-bottom:14px"><i data-i="info" data-s="18"></i><div><b>Public by default</b><span>Check that nothing confidential, such as client names, credentials or private data, is included.</span></div></div>
+      <div class="btns"><a class="btn btn-p btn-s" href="#a-updates">Publish</a><a class="btn btn-g btn-s" href="#a-updates">Save draft</a></div>
+    </div></div>
+  </div>
+</section>
+
+<!-- =====================================================================
+     ADMIN: BLOG
+===================================================================== -->
+<section class="screen" id="a-blog" data-app="admin" data-nav="a-blog" data-title="Blog">
+  <div class="ah"><div><h1>Blog</h1></div><div class="btns"><a class="btn btn-g btn-s" href="#a-blog">Categories and tags</a><a class="btn btn-p btn-s" href="#a-blog"><i data-i="plus" data-s="15"></i>New article</a></div></div>
+  <div class="edit">
+    <div class="panel"><header><h3>Article</h3><div class="pills"><button class="pill" aria-pressed="true">Write</button><button class="pill" aria-pressed="false">Preview</button></div></header><div class="pb">
+      <div class="fld"><label class="l" for="b1">Title</label><input id="b1" class="in" value="Article title goes here"></div>
+      <div class="rte"><div class="tb"><button>B</button><button><i>I</i></button><button>H2</button><button>H3</button><button>List</button><button>Quote</button><button>Code</button><button>Link</button><button>Image</button></div><div class="bd">Write the article here…</div></div>
+    </div></div>
+    <div style="display:grid;gap:18px">
+      <div class="panel"><header><h3>Publishing</h3></header><div class="pb"><div class="fld"><label class="l" for="b2">Publication</label><select id="b2" class="sel"><option>Draft</option><option>Published</option></select></div><div class="fld"><label class="l" for="b3">Publish date</label><input id="b3" class="in" type="date"></div><div class="fld"><label class="l" for="b4">Category</label><select id="b4" class="sel"><option>Engineering</option></select></div><div class="fld"><label class="l" for="b5">Tags</label><input id="b5" class="in" placeholder="Add tags, press Enter"></div></div></div>
+      <div class="panel"><header><h3>SEO</h3></header><div class="pb"><div class="fld"><label class="l" for="b6">Meta description</label><textarea id="b6" class="ta" style="min-height:70px"></textarea><span class="hint">0 / 160</span></div><div class="serp"><small>savexa.example › insights › article</small><b>Article title | SAVEXA</b><p>Meta description preview.</p></div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- =====================================================================
+     ADMIN: MEDIA
+===================================================================== -->
+<section class="screen" id="a-media" data-app="admin" data-nav="a-media" data-title="Media library">
+  <div class="ah"><div><h1>Media library</h1><p class="mut">Images up to 5 MB (PNG, JPG, WebP, SVG). Files are checked by content, not just by name.</p></div><a class="btn btn-p btn-s" href="#a-media"><i data-i="upload" data-s="15"></i>Upload</a></div>
+  <div class="drop" style="padding:28px">Drag files here to upload</div>
+  <div class="filters" style="margin:0"><input class="in" placeholder="Search by name or alt text"><select class="sel"><option>All types</option><option>Project images</option><option>Product screenshots</option><option>Logos</option><option>Blog thumbnails</option><option>Company images</option></select></div>
+  <div class="edit" style="grid-template-columns:1fr 320px">
+    <div class="mgrid" data-fill="media"></div>
+    <div class="panel"><header><h3>File details</h3></header><div class="pb"><div class="thumb" style="--h:200;border-radius:8px;margin-bottom:12px"></div><div class="meta"><div><span>File</span><span>cover-image.webp</span></div><div><span>Size</span><span>240 KB</span></div><div><span>Dimensions</span><span>1600 × 900</span></div><div><span>Used in</span><span>2 places</span></div></div><div class="fld" style="margin-top:14px"><label class="l" for="m1">Alt text</label><input id="m1" class="in"></div><div class="btns"><a class="btn btn-p btn-s" href="#a-media">Save</a><a class="btn btn-d btn-s" href="#a-media">Delete</a></div><p class="hint" style="margin-top:8px">Files in use can’t be deleted until they are removed from the content that uses them.</p></div></div>
+  </div>
+</section>
+
+<!-- =====================================================================
+     ADMIN: INQUIRIES
+===================================================================== -->
+<section class="screen" id="a-inquiries" data-app="admin" data-nav="a-inquiries" data-title="Inquiries">
+  <div class="ah"><div><h1>Inquiries</h1></div><div class="filters" style="margin:0"><input class="in" placeholder="Search inquiries" style="max-width:240px"><select class="sel"><option>All statuses</option><option>New</option><option>Reviewed</option><option>Contacted</option><option>Proposal sent</option><option>In discussion</option><option>Converted</option><option>Closed</option></select><select class="sel"><option>Anyone</option><option>Assigned to me</option><option>Unassigned</option></select></div></div>
+  <div class="split-ink">
+    <div style="border-right:1px solid var(--ln)">
+      <div class="inq on"><b>Sender name <span class="chip st-prog">New</span></b><span>Web application</span><small>Today, 10:12</small></div>
+      <div class="inq"><b>Sender name <span class="chip st-hold">Reviewed</span></b><span>Bug fixing</span><small>Yesterday</small></div>
+      <div class="inq"><b>Sender name <span class="chip st-done">Proposal sent</span></b><span>Monthly maintenance</span><small>3 days ago</small></div>
+      <div class="inq"><b>Sender name <span class="chip st-off">Closed</span></b><span>New website</span><small>Last week</small></div>
+    </div>
+    <div style="padding:22px;display:grid;gap:18px;align-content:start">
+      <div class="row-between" style="margin:0"><div><h3>Sender name</h3><p class="sm">email@company.com · Company · Prefers email</p></div><div class="btns"><select class="sel" style="width:auto" aria-label="Status"><option>New</option><option>Reviewed</option><option>Contacted</option><option>Proposal sent</option><option>In discussion</option><option>Converted</option><option>Closed</option></select><select class="sel" style="width:auto" aria-label="Assignee"><option>Unassigned</option><option>Team member</option></select></div></div>
+      <div class="meta"><div><span>Project type</span><span>Web application</span></div><div><span>Budget</span><span>Not provided</span></div><div><span>Received</span><span>Today, 10:12</span></div><div><span>Attachment</span><span><a href="#a-inquiries">brief.pdf</a> (scanned)</span></div></div>
+      <div><h4 style="margin-bottom:8px">Message</h4><div class="note">Project description entered by the visitor.</div></div>
+      <div><h4 style="margin-bottom:8px">Internal notes</h4><div style="display:grid;gap:10px"><div class="note"><small>Team member · Yesterday</small>Called back, waiting on specification.</div></div><div class="fld" style="margin-top:12px"><label class="l" for="n1">Add a note</label><textarea id="n1" class="ta" style="min-height:70px"></textarea></div><a class="btn btn-p btn-s" href="#a-inquiries" style="justify-self:start">Add note</a></div>
+    </div>
+  </div>
+</section>
+
+<!-- =====================================================================
+     ADMIN: USERS
+===================================================================== -->
+<section class="screen" id="a-users" data-app="admin" data-nav="a-users" data-title="Users and roles">
+  <div class="ah"><div><h1>Users and roles</h1><p class="mut">Permissions are enforced by the API. Hiding a button here is a convenience, not security.</p></div><a class="btn btn-p btn-s" href="#a-users"><i data-i="plus" data-s="15"></i>Invite user</a></div>
+  <div class="panel tblw"><table class="tbl"><thead><tr><th>User</th><th>Role</th><th>Status</th><th>Last sign-in</th><th></th></tr></thead><tbody>
+    <tr><td>Sample user</td><td><span class="chip st-prog">Super Admin</span></td><td><span class="chip st-done dot">Active</span></td><td>Today</td><td><div class="act"><button class="ibtn" aria-label="Edit"><i data-i="edit" data-s="15"></i></button></div></td></tr>
+    <tr><td>Sample user</td><td><span class="chip">Admin</span></td><td><span class="chip st-done dot">Active</span></td><td>Yesterday</td><td><div class="act"><button class="ibtn" aria-label="Edit"><i data-i="edit" data-s="15"></i></button></div></td></tr>
+    <tr><td>Sample user</td><td><span class="chip">Editor</span></td><td><span class="chip st-off dot">Disabled</span></td><td>Last month</td><td><div class="act"><button class="ibtn" aria-label="Edit"><i data-i="edit" data-s="15"></i></button></div></td></tr>
+  </tbody></table></div>
+  <div class="panel tblw"><header><h3>Role permissions</h3></header><div class="pb"><table class="perm"><thead><tr><th>Permission</th><th>Super Admin</th><th>Admin</th><th>Editor</th></tr></thead><tbody>
+    <tr><td>Create and edit content</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td></tr>
+    <tr><td>Publish and unpublish</td><td class="y">✓</td><td class="y">✓</td><td class="n">—</td></tr>
+    <tr><td>Delete content</td><td class="y">✓</td><td class="y">✓</td><td class="n">—</td></tr>
+    <tr><td>Manage inquiries</td><td class="y">✓</td><td class="y">✓</td><td class="n">—</td></tr>
+    <tr><td>Website settings</td><td class="y">✓</td><td class="y">✓</td><td class="n">—</td></tr>
+    <tr><td>Manage users and roles</td><td class="y">✓</td><td class="n">—</td><td class="n">—</td></tr>
+    <tr><td>View audit log</td><td class="y">✓</td><td class="y">✓</td><td class="n">—</td></tr>
+  </tbody></table></div></div>
+</section>
+
+<!-- =====================================================================
+     ADMIN: SETTINGS
+===================================================================== -->
+<section class="screen" id="a-settings" data-app="admin" data-nav="a-settings" data-title="Settings">
+  <div class="ah"><div><h1>Website settings</h1></div><a class="btn btn-p btn-s" href="#a-settings">Save changes</a></div>
+  <div class="tabs"><a href="#a-settings" aria-current="true">Company</a><a href="#a-settings">Contact and social</a><a href="#a-settings">SEO defaults</a><a href="#a-settings">Navigation</a><a href="#a-settings">Footer</a><a href="#a-settings">Theme</a></div>
+  <div class="edit">
+    <div class="panel"><header><h3>Company information</h3></header><div class="pb">
+      <div class="cols2"><div class="fld"><label class="l" for="s1">Company name</label><input id="s1" class="in" value="SAVEXA"></div><div class="fld"><label class="l" for="s2">Tagline</label><input id="s2" class="in"></div></div>
+      <div class="fld"><label class="l" for="s3">Short description</label><textarea id="s3" class="ta" style="min-height:80px"></textarea></div>
+      <div class="cols2"><div class="fld"><span class="l">Logo (light)</span><div class="drop">Choose from library</div></div><div class="fld"><span class="l">Logo (dark)</span><div class="drop">Choose from library</div></div></div>
+      <div class="cols2"><div class="fld"><label class="l" for="s4">Business email</label><input id="s4" class="in"></div><div class="fld"><label class="l" for="s5">Phone</label><input id="s5" class="in"></div></div>
+    </div></div>
+    <div class="panel"><header><h3>Navigation</h3></header><div class="pb" style="padding:0"><div class="lr"><span class="drag"><i data-i="grip" data-s="16"></i></span><div class="grow">Services</div><div class="sw on"><i></i></div></div><div class="lr"><span class="drag"><i data-i="grip" data-s="16"></i></span><div class="grow">Projects</div><div class="sw on"><i></i></div></div><div class="lr"><span class="drag"><i data-i="grip" data-s="16"></i></span><div class="grow">Products</div><div class="sw on"><i></i></div></div><div class="lr"><span class="drag"><i data-i="grip" data-s="16"></i></span><div class="grow">Insights</div><div class="sw"><i></i></div></div></div></div>
+  </div>
+</section>
+
+<!-- =====================================================================
+     ADMIN: AUDIT LOG
+===================================================================== -->
+<section class="screen" id="a-audit" data-app="admin" data-nav="a-audit" data-title="Audit log">
+  <div class="ah"><div><h1>Audit log</h1><p class="mut">Sensitive actions are recorded and can’t be edited or deleted from this app.</p></div><a class="btn btn-g btn-s" href="#a-audit">Export CSV</a></div>
+  <div class="filters" style="margin:0"><select class="sel"><option>All actions</option><option>Sign-in</option><option>Publish</option><option>Delete</option><option>Role change</option><option>Settings</option></select><select class="sel"><option>All users</option></select><input class="in" type="date" style="max-width:170px" aria-label="From date"></div>
+  <div class="panel tblw"><table class="tbl"><thead><tr><th>Time</th><th>User</th><th>Action</th><th>Target</th><th>IP address</th></tr></thead><tbody>
+    <tr><td>Today 10:42</td><td>Sample user</td><td><span class="chip st-done">project.publish</span></td><td>Business management platform</td><td>—</td></tr>
+    <tr><td>Today 09:15</td><td>Sample user</td><td><span class="chip">update.create</span></td><td>Update title</td><td>—</td></tr>
+    <tr><td>Yesterday</td><td>Sample user</td><td><span class="chip st-hold">user.role_change</span></td><td>Sample user → Admin</td><td>—</td></tr>
+    <tr><td>Yesterday</td><td>Unknown</td><td><span class="chip st-bad">auth.login_failed</span></td><td>email@company.com</td><td>—</td></tr>
+    <tr><td>Last week</td><td>Sample user</td><td><span class="chip st-bad">project.delete</span></td><td>Project name</td><td>—</td></tr>
+  </tbody></table></div>
+</section>
+
+      </div>
+    </main>
+  </div>
+</div>
+
+<script>
+/* ---------- icons ---------- */
+const P={
+ code:'<polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>',
+ globe:'<circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15 15 0 0 1 0 20 15 15 0 0 1 0-20"/>',
+ phone:'<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/>',
+ layers:'<path d="M12 2 2 7l10 5 10-5-10-5z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/>',
+ wrench:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18v3h3l6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4 2.5-2.5z"/>',
+ bug:'<rect x="8" y="6" width="8" height="14" rx="4"/><path d="M8 10H4M16 10h4M8 15H4M16 15h4M9 3l2 3M15 3l-2 3"/>',
+ plug:'<path d="M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0V8zM12 18v4"/>',
+ gauge:'<path d="M12 14l4-4"/><path d="M3.3 17a10 10 0 1 1 17.4 0"/>',
+ compass:'<circle cx="12" cy="12" r="10"/><path d="m16 8-2 6-6 2 2-6 6-2z"/>',
+ rocket:'<path d="M5 15c-1 1-2 4-2 6 2 0 5-1 6-2"/><path d="M12 15l-3-3a22 22 0 0 1 2-4 12 12 0 0 1 11-6c0 3-1 8-6 11a22 22 0 0 1-4 2z"/>',
+ user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+ users:'<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0"/><path d="M16 4a4 4 0 0 1 0 8M22 21a7 7 0 0 0-4-6"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',
+ check:'<path d="M20 6 9 17l-5-5"/>',
+ x:'<path d="M18 6 6 18M6 6l12 12"/>',
+ calendar:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+ clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+ quote:'<path d="M3 21c3 0 7-1 7-8V5H3v8h4M14 21c3 0 7-1 7-8V5h-7v8h4"/>',
+ chart:'<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/>',
+ search:'<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
+ folder:'<path d="M3 6a2 2 0 0 1 2-2h4l2 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+ file:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>',
+ box:'<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/>',
+ bell:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M10 21a2 2 0 0 0 4 0"/>',
+ book:'<path d="M4 4a2 2 0 0 1 2-2h14v18H6a2 2 0 0 0-2 2z"/><path d="M4 4v18"/>',
+ image:'<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/>',
+ inbox:'<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5h13L22 12v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6z"/>',
+ settings:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5h0a1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+ shield:'<path d="M12 2 4 5v6c0 5 3.5 9 8 11 4.5-2 8-6 8-11V5z"/>',
+ grid:'<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>',
+ edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+ trash:'<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>',
+ grip:'<circle cx="9" cy="6" r="1"/><circle cx="15" cy="6" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="9" cy="18" r="1"/><circle cx="15" cy="18" r="1"/>',
+ upload:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>',
+ alert:'<circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/>',
+ info:'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>',
+ server:'<rect x="2" y="3" width="20" height="7" rx="2"/><rect x="2" y="14" width="20" height="7" rx="2"/><path d="M6 6.5h.01M6 17.5h.01"/>',
+ db:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
+ menu:'<path d="M3 6h18M3 12h18M3 18h18"/>',
+ ext:'<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14 21 3"/>'
+};
+const ic=(n,s=18)=>`<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]||''}</svg>`;
+const mark=`<svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="8" fill="#112038" stroke="#2C4670"/><path d="M21 10.5H13.5a3 3 0 0 0 0 6h5a3 3 0 0 1 0 6H10" fill="none" stroke="#2BD4C0" stroke-width="2.6" stroke-linecap="round"/></svg>`;
+
+/* ---------- sample data (placeholder only) ---------- */
+const SV=[
+ ['Website development','Fast, accessible company and marketing sites.','globe','Build'],
+ ['Web application development','Dashboards, portals and business systems in the browser.','layers','Build'],
+ ['Personal portfolio development','A professional home on the web for individuals.','user','Build'],
+ ['Android mobile applications','Android apps from first idea to release.','phone','Build'],
+ ['Custom software development','Software shaped around how your business works.','code','Build'],
+ ['End-to-end product development','Requirements, design, build and delivery under one team.','rocket','Build'],
+ ['Website and application maintenance','Updates, monitoring and care for live systems.','wrench','Maintain'],
+ ['Monthly maintenance packages','A predictable monthly arrangement for ongoing support.','calendar','Maintain'],
+ ['Bug fixing and troubleshooting','Find the cause, fix it, and prove it is fixed.','bug','Improve'],
+ ['Feature enhancements','Add capabilities to software you already run.','plus','Improve'],
+ ['API development and integration','Connect your systems to the services you rely on.','plug','Improve'],
+ ['Performance optimisation','Faster pages, lighter queries, steadier apps.','gauge','Improve'],
+ ['Technical consultation','Architecture and technology advice before you commit.','compass','Advise']
+];
+const PJ=[
+ ['Business management platform','Business management systems','st-done','Completed',['React','FastAPI','PostgreSQL'],200,'layers'],
+ ['Corporate website','Websites','st-done','Completed',['React','Tailwind CSS'],170,'globe'],
+ ['Field service Android app','Mobile applications','st-prog','In progress',['Android'],230,'phone'],
+ ['Personal portfolio','Websites','st-done','Completed',['React','TypeScript'],150,'user'],
+ ['Third-party API integration','API integrations','st-done','Completed',['Python','FastAPI'],260,'plug'],
+ ['Legacy app modernisation','Maintenance and enhancements','st-collab','Available for collaboration',['PostgreSQL','Docker'],190,'wrench']
+];
+const UP=[
+ ['Project update','Update title goes here','Month DD, YYYY'],['Product release','Release announcement title','Month DD, YYYY'],
+ ['Milestone','Milestone reached title','Month DD, YYYY'],['Company news','Company announcement title','Month DD, YYYY'],
+ ['Project update','Another update title','Month DD, YYYY'],['New service','New service announcement','Month DD, YYYY']
+];
+const pcard=(p)=>`<a class="card pc" href="#project"><div class="thumb" style="--h:${p[5]}"><span class="smp">Sample</span>${ic(p[6],40)}</div><div class="body"><div class="tags"><span class="chip ${p[2]} dot">${p[3]}</span><span class="chip">${p[1]}</span></div><h3>${p[0]}</h3><p>Short description approved for public view.</p><div class="tags">${p[4].map(t=>`<span class="tag">${t}</span>`).join('')}</div></div></a>`;
+const prcard=(name,st,cls,dev)=>`<a class="card prod ${dev?'dev':''}" href="#product"><div class="logo-sq">${ic('box',26)}</div><div style="display:grid;gap:8px"><div class="tags"><span class="chip ${cls} dot">${st}</span><span class="chip">Category</span></div><h3>${name}</h3><p class="sm">One-line description of what the product does.</p><div class="tags"><span class="tag">Technology</span><span class="tag">Technology</span></div></div></a>`;
+const urow=(u)=>`<a href="#updates"><time>${u[2]}</time><span class="chip" style="justify-self:start">${u[0]}</span><h4>${u[1]}</h4></a>`;
+const FILL={
+ 'services-short':()=>SV.slice(0,6).filter((s,i)=>i!==5).concat([SV[10]]).map(s=>`<a class="srow" href="#service"><span class="ib">${ic(s[2],18)}</span><div><h4>${s[0]}</h4><p>${s[1]}</p></div></a>`).join(''),
+ 'services-groups':()=>['Build','Maintain','Improve','Advise'].map(g=>`<div class="tgrp"><div><h3>${({Build:'Build new',Maintain:'Keep running',Improve:'Improve what exists',Advise:'Advise'})[g]}</h3></div><div>${SV.filter(s=>s[3]===g).map(s=>`<a class="srow" style="padding-top:0" href="#service"><span class="ib">${ic(s[2],18)}</span><div><h4>${s[0]}</h4><p>${s[1]}</p></div></a>`).join('')}</div></div>`).join(''),
+ projects3:()=>PJ.slice(0,3).map(pcard).join(''),
+ projects3b:()=>PJ.slice(1,4).map(pcard).join(''),
+ projects3c:()=>PJ.slice(2,5).map(pcard).join(''),
+ projects6:()=>PJ.map(pcard).join(''),
+ products2:()=>prcard('Product name','Released','st-done',false)+prcard('Product name','In development','st-off',true),
+ updates3:()=>UP.slice(0,3).map(urow).join(''),
+ updates6:()=>UP.map(urow).join(''),
+ posts6:()=>[1,2,3,4,5,6].map(i=>`<a class="card pc" href="#post"><div class="thumb" style="--h:${150+i*15}"><span class="smp">Sample</span>${ic('book',36)}</div><div class="body"><span class="chip" style="justify-self:start">${['Tutorial','Engineering','Company news'][i%3]}</span><h3>Article title ${i}</h3><p>Article excerpt in one or two sentences.</p><span class="mut sm">Month DD, YYYY · 5 min read</span></div></a>`).join(''),
+ 'admin-updates':()=>UP.slice(0,4).map((u,i)=>`<div class="lr"><div class="grow"><b>${u[1]}</b><div class="mut sm">${u[0]} · ${u[2]}</div></div><span class="chip ${i===2?'st-off':'st-done'}">${i===2?'Draft':'Published'}</span><button class="ibtn" aria-label="Edit">${ic('edit',15)}</button></div>`).join(''),
+ 'admin-services':()=>SV.map((s,i)=>`<div class="lr"><span class="drag">${ic('grip',16)}</span><span class="ib" style="color:var(--teal)">${ic(s[2],18)}</span><div class="grow"><b>${s[0]}</b><div class="mut sm">${s[1]}</div></div><div class="sw ${i===12?'':'on'}"><i></i>${i===12?'Unpublished':'Published'}</div><button class="ibtn" aria-label="Edit">${ic('edit',15)}</button></div>`).join(''),
+ media:()=>Array.from({length:10},(_,i)=>`<div class="mi ${i===0?'sel':''}"><div class="thumb" style="--h:${150+i*12}"></div><div>file-name-${i+1}.webp</div></div>`).join('')
+};
+
+/* ---------- screen registry ---------- */
+const SCREENS=[
+ ['Start',[['overview','Overview'],['design','Design system']]],
+ ['Public website (apps/web)',[['home','Home'],['about','About'],['services','Services'],['service','Service detail'],['projects','Projects'],['project','Project detail'],['casestudies','Case studies'],['casestudy','Case study detail'],['products','Products'],['product','Product detail'],['updates','Ongoing work and updates'],['tech','Technology stack'],['blog','Insights'],['post','Article'],['contact','Contact and inquiry'],['sent','Inquiry sent and error states'],['notfound','Not found']]],
+ ['Admin application (apps/admin)',[['a-login','Sign in'],['a-dashboard','Dashboard'],['a-projects','Projects'],['a-project-edit','Project editor'],['a-casestudy','Case study editor'],['a-products','Products'],['a-services','Services'],['a-updates','Updates'],['a-blog','Blog'],['a-media','Media library'],['a-inquiries','Inquiries'],['a-users','Users and roles'],['a-settings','Website settings'],['a-audit','Audit log']]]
+];
+const label={};SCREENS.forEach(g=>g[1].forEach(s=>label[s[0]]=[g[0],s[1]]));
+
+/* ---------- shells ---------- */
+const WNAV=[['services','Services'],['projects','Projects'],['products','Products'],['updates','Updates'],['about','About'],['blog','Insights']];
+const ANAV=[['Overview',[['a-dashboard','Dashboard','chart']]],['Content',[['a-projects','Projects','folder'],['a-casestudy','Case studies','file'],['a-products','Products','box'],['a-services','Services','layers'],['a-updates','Updates','bell'],['a-blog','Blog','book'],['a-media','Media library','image']]],['Leads',[['a-inquiries','Inquiries','inbox']]],['System',[['a-users','Users and roles','users'],['a-settings','Settings','settings'],['a-audit','Audit log','shield']]]];
+function webShell(sec){
+  const nav=sec.dataset.nav;
+  const head=document.createElement('header');head.className='hdr';
+  head.innerHTML=`<div class="wrap"><a class="logo" href="#home">${mark}SAVEXA</a><nav class="nav" aria-label="Primary">${WNAV.map(n=>`<a href="#${n[0]}" ${n[0]===nav?'aria-current="page"':''}>${n[1]}</a>`).join('')}</nav><div class="btns"><a class="btn btn-p btn-s" href="#contact">Start a project</a><button class="burger" aria-label="Open menu">${ic('menu',20)}</button></div></div>`;
+  const foot=document.createElement('footer');foot.className='ftr';
+  foot.innerHTML=`<div class="wrap"><div class="cols"><div><a class="logo" href="#home" style="margin-bottom:12px">${mark}SAVEXA</a><p class="sm" style="max-width:34ch">Software development and technology solutions.</p></div><div><h5>Services</h5><ul><li><a href="#services">Website development</a></li><li><a href="#services">Web applications</a></li><li><a href="#services">Android apps</a></li><li><a href="#services">Maintenance</a></li></ul></div><div><h5>Company</h5><ul><li><a href="#about">About</a></li><li><a href="#projects">Projects</a></li><li><a href="#products">Products</a></li><li><a href="#blog">Insights</a></li></ul></div><div><h5>Contact</h5><ul><li><a href="#contact">Start a project</a></li><li><a href="#tech">Technology</a></li></ul></div></div><div class="base"><span>© SAVEXA. Footer text is edited in Settings.</span><span>Privacy · Terms</span></div></div>`;
+  sec.prepend(head);sec.append(foot);
+}
+function adminShell(sec){
+  const nav=sec.dataset.nav;
+  const main=document.createElement('div');main.className='amain';
+  while(sec.firstChild)main.appendChild(sec.firstChild);
+  sec.innerHTML=`<div class="ash"><aside class="asb"><a class="logo" href="#a-dashboard">${mark}SAVEXA</a>${ANAV.map(g=>`<h6>${g[0]}</h6>${g[1].map(n=>`<a href="#${n[0]}" ${n[0]===nav?'aria-current="page"':''}>${ic(n[2],17)}${n[1]}</a>`).join('')}`).join('')}<div class="me"><b style="color:#fff;display:block">Sample user</b>Super Admin · <a href="#a-login">Sign out</a></div></aside><div class="acol"><div class="atop"><input class="in" placeholder="Search content and inquiries" aria-label="Search"><span class="sp"></span><a class="btn btn-g btn-s" href="#home">${ic('ext',14)}View site</a><span class="avatar" aria-label="Account">SU</span></div></div></div>`;
+  sec.querySelector('.acol').appendChild(main);
+}
+document.querySelectorAll('.screen').forEach(s=>{
+  const a=s.dataset.app;
+  if(a==='web')webShell(s);else if(a==='admin')adminShell(s);
+});
+document.querySelectorAll('[data-logo]').forEach(e=>{e.innerHTML=mark+'SAVEXA'});
+Object.entries(FILL).forEach(([k,f])=>document.querySelectorAll(`[data-fill="${k}"]`).forEach(el=>{el.innerHTML=f()}));
+document.querySelectorAll('i[data-i]').forEach(e=>{e.outerHTML=ic(e.dataset.i,+e.dataset.s||18)});
+
+/* ---------- studio navigation ---------- */
+const idx=document.getElementById('index');
+idx.innerHTML=`<div class="brand">${mark}SAVEXA screens</div>`+SCREENS.map(g=>`<h6>${g[0]}</h6>`+g[1].map(s=>`<a href="#${s[0]}" data-id="${s[0]}">${s[1]}</a>`).join('')).join('');
+const jump=document.getElementById('jump');
+jump.innerHTML=SCREENS.map(g=>`<optgroup label="${g[0]}">${g[1].map(s=>`<option value="${s[0]}">${s[1]}</option>`).join('')}</optgroup>`).join('');
+jump.onchange=()=>{location.hash=jump.value};
+const ids=Object.keys(label);
+function show(){
+  let id=location.hash.slice(1);if(!label[id])id='overview';
+  document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));
+  idx.querySelectorAll('a').forEach(a=>a.setAttribute('aria-current',a.dataset.id===id));
+  jump.value=id;
+  document.getElementById('crumb').innerHTML=`${label[id][0]} · <b>${label[id][1]}</b>`;
+  document.title=`${label[id][1]} — SAVEXA UI screens`;
+  document.getElementById('stage').scrollTo(0,0);
+}
+window.addEventListener('hashchange',show);show();
+document.querySelectorAll('#vp button').forEach(b=>b.onclick=()=>{
+  document.getElementById('frame').dataset.vp=b.dataset.v;
+  document.querySelectorAll('#vp button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+});
+document.addEventListener('keydown',e=>{
+  if(['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName))return;
+  const i=ids.indexOf(location.hash.slice(1));
+  if(e.key==='ArrowRight'&&i<ids.length-1)location.hash=ids[i+1];
+  if(e.key==='ArrowLeft'&&i>0)location.hash=ids[i-1];
+});
+/* pills toggle (demo only) */
+document.addEventListener('click',e=>{const p=e.target.closest('.pill');if(p){p.parentElement.querySelectorAll('.pill').forEach(x=>x.setAttribute('aria-pressed',x===p))}});
+</script>
+</body>
+</html>

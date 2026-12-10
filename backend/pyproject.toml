@@ -1,0 +1,38 @@
+[project]
+name = "savexa-backend"
+version = "0.1.0"
+description = "Savexa backend service"
+readme = "README.md"
+requires-python = ">=3.12"
+# Runtime dependencies are pinned in requirements.txt (installed by Docker and CI).
+dependencies = []
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = [".venv"]
+
+[tool.ruff.lint]
+# E/F: pycodestyle + pyflakes, I: import order, B: bugbear, UP: modern syntax,
+# S: bandit security rules (incl. S608 — SQL built from strings, plan §6).
+select = ["E", "F", "I", "B", "UP", "S"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106"]  # asserts and literal test passwords
+"alembic/versions/**" = ["S608"]        # migrations contain reviewed static DDL
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+files = ["app", "scripts"]
+plugins = ["pydantic.mypy"]
+warn_unused_configs = true
+
+[[tool.mypy.overrides]]
+module = ["tests.*"]
+disallow_untyped_defs = false

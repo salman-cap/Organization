@@ -1,0 +1,26 @@
+# Secrets — only the *.example files are committed
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+backend/openapi.json
+
+# Node (frontends, added in FE-1)
+node_modules/
+dist/
+coverage/
+
+# Editors / OS
+.idea/
+*.swp
+.DS_Store
+Thumbs.db

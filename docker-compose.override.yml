@@ -1,0 +1,29 @@
+# Development overrides, loaded automatically by `docker compose up`.
+# Mounts the backend source read-only and restarts uvicorn on change.
+
+services:
+  backend:
+    command:
+      - uvicorn
+      - app.main:app
+      - --host=0.0.0.0
+      - --port=8000
+      - --reload
+      - --reload-dir=/app/app
+      - --no-access-log
+    environment:
+      # Docker Desktop bind mounts do not deliver file events; poll instead.
+      WATCHFILES_FORCE_POLLING: "true"
+      LOG_FORMAT: ${LOG_FORMAT:-text}
+    volumes:
+      - ./backend/app:/app/app:ro
+      - ./backend/alembic:/app/alembic:ro
+
+  migrate:
+    volumes:
+      - ./backend/app:/app/app:ro
+      - ./backend/alembic:/app/alembic:ro
+
+  seed:
+    volumes:
+      - ./backend/app:/app/app:ro

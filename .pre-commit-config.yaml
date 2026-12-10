@@ -1,0 +1,38 @@
+# Install once per clone:  pip install -r backend/requirements-dev.txt && pre-commit install
+# The same checks run in CI (.github/workflows/backend-ci.yml), so skipping hooks locally
+# only defers the failure.
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: check-yaml
+      - id: check-json
+      - id: check-toml
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+      - id: check-merge-conflict
+      - id: detect-private-key
+      - id: check-added-large-files
+        args: ["--maxkb=1024"]
+
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.6.9  # keep in sync with backend/requirements-dev.txt
+    hooks:
+      - id: ruff
+        args: ["--config", "backend/pyproject.toml"]
+        files: ^backend/
+
+  - repo: local
+    hooks:
+      - id: mypy
+        name: mypy (strict, backend)
+        # Uses the backend virtualenv (Windows or POSIX layout) so mypy sees the pinned
+        # dependencies; falls back to whatever `python` is on PATH (e.g. in CI).
+        entry: >-
+          bash -c 'cd backend;
+          for py in .venv/Scripts/python .venv/bin/python python; do
+          if command -v "$py" >/dev/null 2>&1; then exec "$py" -m mypy; fi; done;
+          echo "python not found" >&2; exit 1'
+        language: system
+        files: ^backend/.*\.py$
+        pass_filenames: false

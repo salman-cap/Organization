@@ -1,0 +1,91 @@
+# Savexa development stack (plan §8).
+#
+#   cp .env.example .env            # then set the required secrets
+#   docker compose up --build       # db → migrate → backend
+#   docker compose --profile seed run --rm seed
+#   docker compose --profile tools up -d pgadmin
+#
+# docker-compose.override.yml (auto-loaded) adds hot reload for local development.
+# Host ports bind to 127.0.0.1 only; nothing is exposed on the network.
+
+name: savexa
+
+x-backend: &backend
+  build:
+    context: ./backend
+  image: savexa-backend:local
+  env_file:
+    - path: ./.env
+      required: false
+  environment:
+    # Overrides any DATABASE_URL in .env: inside the network the database host is "db".
+    DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-savexa}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@db:5432/${POSTGRES_DB:-savexa}
+    JWT_SECRET_KEY: ${JWT_SECRET_KEY:?Set JWT_SECRET_KEY in .env}
+
+services:
+  db:
+    image: postgres:16.6
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-savexa}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-savexa}
+    ports:
+      - "127.0.0.1:${POSTGRES_HOST_PORT:-5432}:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      - ./infrastructure/docker/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  migrate:
+    <<: *backend
+    command: ["alembic", "upgrade", "head"]
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
+  seed:
+    <<: *backend
+    profiles: ["seed"]
+    command: ["python", "-m", "app.db.seed.base"]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    restart: "no"
+
+  backend:
+    <<: *backend
+    ports:
+      - "127.0.0.1:${BACKEND_HOST_PORT:-8000}:8000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  pgadmin:
+    image: dpage/pgadmin4:8.14
+    profiles: ["tools"]
+    # Not marked required (":?") because Compose would then demand them even when the
+    # tools profile is off. pgAdmin itself refuses to start if they are empty.
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_DEFAULT_EMAIL:-}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_DEFAULT_PASSWORD:-}
+      PGADMIN_CONFIG_UPGRADE_CHECK_ENABLED: "False"
+    ports:
+      - "127.0.0.1:${PGADMIN_HOST_PORT:-5050}:80"
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+      - ./infrastructure/docker/pgadmin/servers.json:/pgadmin4/servers.json:ro
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  pg_data:
+  pgadmin_data:
