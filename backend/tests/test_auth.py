@@ -7,11 +7,12 @@ from uuid import uuid4
 
 import jwt
 import pytest
-from fastapi.routing import APIRoute
+from fastapi import Depends
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.api.deps import current_user, get_db
+from app.api.route_inspection import admin_routes, verify_admin_routes_are_protected
 from app.core.config import settings
 from app.core.rate_limit import reset_login_rate_limits
 from app.core.security import hash_password
@@ -312,13 +313,9 @@ def test_admin_route_table_requires_authentication_and_permission() -> None:
             for dependency in dependant.dependencies
         )
 
-    admin_routes = [
-        route
-        for route in app.routes
-        if isinstance(route, APIRoute) and route.path.startswith(f"{settings.api_v1_prefix}/admin")
-    ]
-    assert admin_routes
-    for route in admin_routes:
+    routes = admin_routes(app, settings.api_v1_prefix)
+    assert len(routes) >= 6  # guards against the route walk silently finding nothing
+    for route in routes:
         assert dependencies_include(
             route.dependant,
             lambda dependency: dependency.call is current_user,
@@ -332,6 +329,39 @@ def test_admin_route_table_requires_authentication_and_permission() -> None:
             )
             is not None,
         ), route.path
+
+
+def test_startup_guard_rejects_unprotected_admin_routes() -> None:
+    from fastapi import APIRouter, FastAPI
+
+    prefix = settings.api_v1_prefix
+
+    unauthenticated = FastAPI()
+    open_router = APIRouter(prefix="/admin")
+    open_router.add_api_route("/open", lambda: {"ok": True}, methods=["GET"])
+    unauthenticated.include_router(open_router, prefix=prefix)
+    with pytest.raises(RuntimeError, match="missing authentication"):
+        verify_admin_routes_are_protected(unauthenticated, prefix)
+
+    no_permission = FastAPI()
+    auth_only = APIRouter(prefix="/admin")
+    auth_only.add_api_route(
+        "/auth-only", lambda: {"ok": True}, methods=["GET"], dependencies=[Depends(current_user)]
+    )
+    no_permission.include_router(auth_only, prefix=prefix)
+    with pytest.raises(RuntimeError, match="missing a permission"):
+        verify_admin_routes_are_protected(no_permission, prefix)
+
+
+def test_startup_guard_fails_closed_when_no_admin_routes_found() -> None:
+    from fastapi import FastAPI
+
+    with pytest.raises(RuntimeError, match="No admin routes were found"):
+        verify_admin_routes_are_protected(FastAPI(), settings.api_v1_prefix)
+
+
+def test_real_app_passes_startup_guard() -> None:
+    verify_admin_routes_are_protected(app, settings.api_v1_prefix)
 
 
 def test_super_admin_can_invite_user_and_invitation_token_is_single_use(

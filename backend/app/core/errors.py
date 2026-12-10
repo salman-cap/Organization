@@ -10,6 +10,7 @@ New code should prefer ``AppError`` subclasses, which carry a stable machine-rea
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from http import HTTPStatus
 from typing import Any, cast
 
@@ -57,7 +58,7 @@ def error_response(
     *,
     code: str | None = None,
     details: Any = None,
-    headers: dict[str, str] | None = None,
+    headers: Mapping[str, str] | None = None,
 ) -> JSONResponse:
     return JSONResponse(
         status_code=status_code,

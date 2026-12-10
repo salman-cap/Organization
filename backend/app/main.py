@@ -6,10 +6,9 @@ from typing import Any
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.routing import APIRoute
 
-from app.api.deps import current_user
 from app.api.health import router as health_router
+from app.api.route_inspection import verify_admin_routes_are_protected
 from app.api.v1.admin import router as admin_router
 from app.api.v1.auth import router as auth_router
 from app.api.v1.public import router as public_router
@@ -18,37 +17,6 @@ from app.core.errors import register_exception_handlers
 from app.core.logging import configure_logging
 from app.middleware.csrf import CsrfOriginMiddleware
 from app.middleware.request_context import REQUEST_ID_HEADER, RequestContextMiddleware
-
-
-def _route_requires_authentication(dependant: Any) -> bool:
-    dependencies = getattr(dependant, "dependencies", [])
-    for dependency in dependencies:
-        if dependency.call is current_user or _route_requires_authentication(dependency):
-            return True
-    return False
-
-
-def _route_requires_permission(dependant: Any) -> bool:
-    dependencies = getattr(dependant, "dependencies", [])
-    for dependency in dependencies:
-        if getattr(dependency.call, "__required_permission__", None):
-            return True
-        if _route_requires_permission(dependency):
-            return True
-    return False
-
-
-def verify_admin_routes_are_protected(application: FastAPI, api_prefix: str) -> None:
-    """Fail fast if any admin route lacks authentication or a permission dependency."""
-    admin_prefix = f"{api_prefix}/admin"
-    for route in application.routes:
-        if not isinstance(route, APIRoute) or not route.path.startswith(admin_prefix):
-            continue
-        dependant = route.dependant
-        if not _route_requires_authentication(dependant):
-            raise RuntimeError(f"Admin route {route.path} is missing authentication.")
-        if not _route_requires_permission(dependant):
-            raise RuntimeError(f"Admin route {route.path} is missing a permission dependency.")
 
 
 def create_app(app_settings: Settings = settings) -> FastAPI:

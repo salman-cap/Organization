@@ -12,12 +12,12 @@
 | Phase | Status | Summary |
 |---|---|---|
 | BE-0 Sign-off | ⚠️ Skipped | No `docs/` or ADRs. Code follows D2 (sync SQLAlchemy + psycopg 3), D3 (Argon2id), D8 (`Mailer` interface) but acceptance of D1–D10 is not recorded. |
-| BE-1 Foundation | 🟢 Done | Compose stack, structured logging + request IDs, error envelope, pagination, content mixin, real readiness check, strict mypy, PostgreSQL test setup, CI workflow. Open: Starlette vulnerabilities need a FastAPI upgrade; CI not yet run. |
+| BE-1 Foundation | 🟢 Done | Compose stack, structured logging + request IDs, error envelope, pagination, content mixin, real readiness check, strict mypy, PostgreSQL test setup, CI workflow. Dependencies audited clean (FastAPI 0.165.2). |
 | BE-2 Schema & seed | 🟡 Partial | Identity, taxonomy, media, settings, audit tables + migrations 0001–0004, audit trigger, baseline and demo seeds, schema docs. Missing: content and inquiry tables, `tsvector` search, content mixin. |
 | BE-3 Auth & RBAC | 🟢 Mostly done | All auth flows, CSRF/Origin, lockout, rate limit, mailer, permission dependency + startup check, user management, audit hooks. Missing: generated role × route matrix test, `GET /admin/users/{id}`. |
 | BE-4 – BE-10 | ⛔ Not started | |
 
-**Test status:** 43 tests pass against PostgreSQL 16 (`TEST_DATABASE_URL` → the Compose `savexa_test` database), including migration round trip, drift check, audit trigger and `citext`. Without `TEST_DATABASE_URL` the suite falls back to SQLite (39 pass, 4 PostgreSQL-only skipped).
+**Test status:** 46 tests pass against PostgreSQL 16 (`TEST_DATABASE_URL` → the Compose `savexa_test` database), including migration round trip, drift check, audit trigger and `citext`. Without `TEST_DATABASE_URL` the suite falls back to SQLite (42 pass, 4 PostgreSQL-only skipped).
 
 ### Known deviations from this plan
 
@@ -26,7 +26,7 @@
 - Schema docs live in `backend/docs/database-schema.md`, not the top-level `docs/`.
 - Content and inquiry tables were deferred to their feature phases (BE-5 to BE-7) rather than created in BE-2.
 
-**Recommended next steps:** upgrade FastAPI/Starlette to clear `pip-audit`; put the project under git and push so CI runs; record D1–D10 decisions; then finish BE-2 (content and inquiry tables) and the BE-3 permission-matrix test before BE-4.
+**Recommended next steps:** confirm the first CI run is green; install the pre-commit hooks (blocked by Windows Application Control on the dev machine); record D1–D10 decisions; then finish BE-2 (content and inquiry tables) and the BE-3 permission-matrix test before BE-4.
 
 ---
 
@@ -529,7 +529,7 @@ Size key: S ≈ days, M ≈ 1–2 weeks, L ≈ 2–3 weeks for one engineer. The
 
 - Tests run on PostgreSQL when `TEST_DATABASE_URL` is set: migration round trip, model-vs-migration drift check, audit trigger and `citext` tests included. Without it they fall back to SQLite and skip the PostgreSQL-only tests.
 - Upgraded PyJWT 2.9.0 → 2.15.1 and python-multipart 0.0.9 → 0.0.34 (known vulnerabilities found by the new `pip-audit` step).
-- **Open:** `pip-audit` still reports vulnerabilities in Starlette 0.38.6, which FastAPI 0.115.0 pins. Fixing it needs a FastAPI upgrade (0.115 → 0.16x / Starlette 1.x); the CI audit step will fail until that is done.
+- Upgraded FastAPI 0.115.0 → 0.165.2 (Starlette 0.38.6 → 1.10.0, Pydantic 2.9.2 → 2.14.4); `pip-audit` now reports no known vulnerabilities. Starlette is pinned explicitly so the audited set is reproducible. **Behaviour change found during the upgrade:** `app.routes` now holds opaque included-router wrappers, so the old route walk found zero admin routes and the startup protection guard would have passed while checking nothing. Route inspection now lives in `app/api/route_inspection.py` (using `fastapi.routing.iter_route_contexts`), and the guard fails closed if it finds no admin routes; tests cover rejection of unauthenticated routes, routes without a permission, and the empty case.
 - Fixed `FRONTEND_BASE_URL` default (5173 → 5174): invitation and reset links belong to the admin app.
 - `backend/docs/database-schema.md` was stale (predated migration 0004) and has been regenerated.
 - Running the suite on PostgreSQL for the first time exposed two bugs SQLite had hidden, both fixed: (1) login/refresh returned 500 when the client address was not an IP (e.g. Unix socket, some proxies), because it was written unchecked into `inet` columns; it is now validated (`app/utils/net.py`); (2) `audit_logs.actor_id` was `ON DELETE SET NULL` in the model but not in the migration. The model now matches the migration, since the append-only trigger makes SET NULL impossible anyway.
