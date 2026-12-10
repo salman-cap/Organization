@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from collections.abc import Generator
+import re
 from datetime import UTC, datetime, timedelta
 from urllib.parse import parse_qs, urlparse
 from uuid import uuid4
@@ -11,72 +11,18 @@ from fastapi import Depends
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session, sessionmaker
 
-from app.api.deps import current_user, get_db
-from app.api.route_inspection import admin_routes, verify_admin_routes_are_protected
+from app.api.deps import current_user
+from app.api.route_inspection import (
+    admin_routes,
+    required_permissions,
+    verify_admin_routes_are_protected,
+)
 from app.core.config import settings
-from app.core.rate_limit import reset_login_rate_limits
 from app.core.security import hash_password
-from app.db.seed.foundation import seed_foundation
 from app.main import app
 from app.models import Role, User
-
-
-@pytest.fixture
-def client(
-    monkeypatch: pytest.MonkeyPatch,
-    session_factory: sessionmaker[Session],
-) -> Generator[TestClient, None, None]:
-    test_sessions = session_factory
-
-    with test_sessions() as session:
-        seed_foundation(session)
-        super_admin = session.query(Role).filter_by(key="super_admin").one()
-        editor_role = session.query(Role).filter_by(key="editor").one()
-        session.add_all(
-            [
-                User(
-                    email="admin@savexa.com",
-                    full_name="Test Super Admin",
-                    password_hash=hash_password("TestPass123!"),
-                    is_active=True,
-                    roles=[super_admin],
-                ),
-                User(
-                    email="editor@savexa.com",
-                    full_name="Test Editor",
-                    password_hash=hash_password("EditorPass123!"),
-                    is_active=True,
-                    roles=[editor_role],
-                ),
-            ]
-        )
-        session.commit()
-
-    def override_get_db() -> Generator[Session, None, None]:
-        with test_sessions() as session:
-            yield session
-
-    app.dependency_overrides[get_db] = override_get_db
-    monkeypatch.setattr(settings, "environment", "test")
-    reset_login_rate_limits()
-    with TestClient(app) as test_client:
-        yield test_client
-    app.dependency_overrides.clear()
-    reset_login_rate_limits()
-
-
-def _login(client: TestClient, email: str, password: str):
-    return client.post(
-        "/api/v1/auth/login",
-        json={"email": email, "password": password},
-    )
-
-
-def _csrf_headers(client: TestClient) -> dict[str, str]:
-    return {
-        "origin": settings.allowed_origins[0],
-        "x-csrf-token": client.cookies[settings.cookie_csrf_name],
-    }
+from tests.helpers import csrf_headers as _csrf_headers
+from tests.helpers import login as _login
 
 
 def test_login_issues_cookies_and_me_reads_database_user(client: TestClient) -> None:
@@ -457,3 +403,82 @@ def test_admin_password_reset_link_is_one_time_use(
 
     client.cookies.clear()
     assert _login(client, "editor@savexa.com", "ChangedPass123!").status_code == 200
+
+
+def test_admin_user_detail_returns_user_or_404(client: TestClient) -> None:
+    assert _login(client, "admin@savexa.com", "TestPass123!").status_code == 200
+    users = client.get("/api/v1/admin/users").json()["data"]
+    editor = next(user for user in users if user["email"] == "editor@savexa.com")
+
+    found = client.get(f"/api/v1/admin/users/{editor['id']}")
+    assert found.status_code == 200
+    assert found.json()["data"]["user"]["roles"] == ["editor"]
+    assert "password_hash" not in found.text
+
+    assert client.get(f"/api/v1/admin/users/{uuid4()}").status_code == 404
+
+
+def _seed_admin_role_user(session_factory: sessionmaker[Session]) -> None:
+    with session_factory() as session:
+        admin_role = session.query(Role).filter_by(key="admin").one()
+        session.add(
+            User(
+                email="plain-admin@savexa.com",
+                full_name="Plain Admin",
+                password_hash=hash_password("PlainAdmin123!"),
+                is_active=True,
+                roles=[admin_role],
+            )
+        )
+        session.commit()
+
+
+def test_permission_matrix_is_enforced_for_every_role_and_admin_route(
+    client: TestClient, session_factory: sessionmaker[Session]
+) -> None:
+    """Generated from the live route table: each role is allowed exactly its permissions."""
+    _seed_admin_role_user(session_factory)
+    with session_factory() as session:
+        grants = {
+            role.key: {permission.key for permission in role.permissions}
+            for role in session.query(Role).all()
+        }
+    credentials = {
+        "super_admin": ("admin@savexa.com", "TestPass123!"),
+        "admin": ("plain-admin@savexa.com", "PlainAdmin123!"),
+        "editor": ("editor@savexa.com", "EditorPass123!"),
+    }
+    routes = admin_routes(app, settings.api_v1_prefix)
+    assert len(routes) >= 7
+
+    # (method, concrete path, permission) for every admin endpoint in the route table.
+    endpoints: list[tuple[str, str, str]] = []
+    for route in routes:
+        permissions = required_permissions(route.dependant)
+        assert len(permissions) == 1, route.path
+        (permission,) = permissions
+        path = re.sub(r"\{[^}]+\}", str(uuid4()), route.path)
+        for method in sorted(route.original_route.methods - {"HEAD", "OPTIONS"}):
+            endpoints.append((method, path, permission))
+
+    client.cookies.clear()
+    for method, path, _ in endpoints:
+        assert client.request(method, path, json={}).status_code == 401, (method, path)
+
+    outcomes: set[str] = set()
+    for role, (email, password) in credentials.items():
+        client.cookies.clear()
+        assert _login(client, email, password).status_code == 200
+        headers = _csrf_headers(client)
+        for method, path, permission in endpoints:
+            response = client.request(method, path, json={}, headers=headers)
+            label = (role, method, path)
+            if permission in grants[role]:
+                outcomes.add("granted")
+                assert response.status_code not in (401, 403), label
+            else:
+                outcomes.add("denied")
+                assert response.status_code == 403, label
+                assert response.json()["error"]["message"] == "Permission denied", label
+
+    assert outcomes == {"granted", "denied"}  # the matrix exercised both outcomes

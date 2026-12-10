@@ -21,13 +21,22 @@ os.environ.setdefault("JWT_SECRET_KEY", "test-only-jwt-secret-key-0123456789abcd
 os.environ.setdefault("ENVIRONMENT", "test")
 
 import pytest
+from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
+from app.api.deps import get_db
+from app.core.config import settings
+from app.core.rate_limit import reset_login_rate_limits
+from app.core.security import hash_password
 from app.db.migrations import run_alembic
-from app.models import Base
+from app.db.seed.foundation import seed_foundation
+from app.main import app
+from app.models import Base, Role, User
+from app.storage import get_storage
+from app.storage.memory import InMemoryStorage
 
 TEST_DATABASE_URL = os.environ.get("TEST_DATABASE_URL")
 
@@ -85,3 +94,54 @@ def session_factory(request: pytest.FixtureRequest) -> Generator[sessionmaker[Se
         Base.metadata.create_all(engine)
         yield sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
         engine.dispose()
+
+
+@pytest.fixture
+def storage() -> InMemoryStorage:
+    return InMemoryStorage("/api/v1/public/media")
+
+
+@pytest.fixture
+def client(
+    monkeypatch: pytest.MonkeyPatch,
+    session_factory: sessionmaker[Session],
+    storage: InMemoryStorage,
+) -> Generator[TestClient, None, None]:
+    test_sessions = session_factory
+
+    with test_sessions() as session:
+        seed_foundation(session)
+        super_admin = session.query(Role).filter_by(key="super_admin").one()
+        editor_role = session.query(Role).filter_by(key="editor").one()
+        session.add_all(
+            [
+                User(
+                    email="admin@savexa.com",
+                    full_name="Test Super Admin",
+                    password_hash=hash_password("TestPass123!"),
+                    is_active=True,
+                    roles=[super_admin],
+                ),
+                User(
+                    email="editor@savexa.com",
+                    full_name="Test Editor",
+                    password_hash=hash_password("EditorPass123!"),
+                    is_active=True,
+                    roles=[editor_role],
+                ),
+            ]
+        )
+        session.commit()
+
+    def override_get_db() -> Generator[Session, None, None]:
+        with test_sessions() as session:
+            yield session
+
+    app.dependency_overrides[get_db] = override_get_db
+    app.dependency_overrides[get_storage] = lambda: storage
+    monkeypatch.setattr(settings, "environment", "test")
+    reset_login_rate_limits()
+    with TestClient(app) as test_client:
+        yield test_client
+    app.dependency_overrides.clear()
+    reset_login_rate_limits()

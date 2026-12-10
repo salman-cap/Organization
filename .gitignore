@@ -24,3 +24,6 @@ coverage/
 *.swp
 .DS_Store
 Thumbs.db
+
+# Local uploads
+backend/storage/

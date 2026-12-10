@@ -28,6 +28,10 @@ COPY --chown=savexa:savexa alembic ./alembic
 COPY --chown=savexa:savexa app ./app
 COPY --chown=savexa:savexa scripts ./scripts
 
+# Upload storage; a named volume mounted here inherits this ownership on first use.
+RUN mkdir -p /app/storage/public /app/storage/private \
+    && chown -R savexa:savexa /app/storage
+
 USER savexa
 EXPOSE 8000
 

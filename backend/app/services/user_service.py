@@ -32,6 +32,13 @@ def list_users(session: Session, *, offset: int, limit: int) -> list[dict[str, A
     return [user_payload(user) for user in users]
 
 
+def get_user(session: Session, user_id: UUID) -> dict[str, Any]:
+    user = get_user_by_id(session, user_id)
+    if user is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found.")
+    return user_payload(user)
+
+
 def count_users(session: Session) -> int:
     return int(session.scalar(select(func.count()).select_from(User)) or 0)
 

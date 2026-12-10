@@ -10,3 +10,4 @@ PyJWT==2.15.1
 python-multipart==0.0.34
 alembic==1.14.0
 starlette==1.10.0
+pillow==13.0.0

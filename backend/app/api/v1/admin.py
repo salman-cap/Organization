@@ -16,6 +16,7 @@ from app.services.user_service import (
     count_users,
     create_invitation,
     create_password_reset,
+    get_user,
     list_users,
     revoke_sessions_for_user,
     update_user,
@@ -60,6 +61,17 @@ def get_users(
     total = count_users(session)
     users = list_users(session, offset=pagination.offset, limit=pagination.limit)
     return paginated(users, total, pagination)
+
+
+@router.get(
+    "/users/{user_id}",
+    dependencies=[Depends(require_permission("user:read"))],
+)
+def get_user_detail(
+    user_id: UUID,
+    session: Session = Depends(get_db),  # noqa: B008
+) -> dict[str, Any]:
+    return {"data": {"user": get_user(session, user_id)}}
 
 
 @router.post("/users", status_code=status.HTTP_201_CREATED)

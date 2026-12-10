@@ -65,6 +65,8 @@ services:
     depends_on:
       migrate:
         condition: service_completed_successfully
+    volumes:
+      - media_data:/app/storage
     restart: unless-stopped
 
   pgadmin:
@@ -89,3 +91,4 @@ services:
 volumes:
   pg_data:
   pgadmin_data:
+  media_data:

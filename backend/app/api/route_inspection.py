@@ -41,6 +41,17 @@ def requires_permission(dependant: Any) -> bool:
     return False
 
 
+def required_permissions(dependant: Any) -> set[str]:
+    """Every permission key a route demands (normally exactly one)."""
+    found: set[str] = set()
+    for dependency in getattr(dependant, "dependencies", []):
+        permission = getattr(dependency.call, "__required_permission__", None)
+        if permission:
+            found.add(permission)
+        found |= required_permissions(dependency)
+    return found
+
+
 def admin_routes(application: FastAPI, api_prefix: str) -> list[Any]:
     admin_prefix = f"{api_prefix}/admin"
     return [route for route in iter_api_routes(application) if route.path.startswith(admin_prefix)]

@@ -1,7 +1,7 @@
 # SAVEXA — Backend Plan
 
 **Scope:** Central FastAPI + PostgreSQL backend serving two independent React apps (public website, admin application).
-**Status:** In progress — BE-1 and BE-2 complete, BE-3 mostly complete, BE-4 onwards not started. BE-0 sign-off was not formally recorded (see below).
+**Status:** In progress — BE-1 to BE-4 complete, BE-5 onwards not started. BE-0 sign-off was not formally recorded (see below).
 **Last status review:** 2026-12-08
 **Companion documents:** `SAVEXA-frontend-plan.md`, `savexa-ui-screens.html`.
 
@@ -14,10 +14,11 @@
 | BE-0 Sign-off | ⚠️ Skipped | No `docs/` or ADRs. Code follows D2 (sync SQLAlchemy + psycopg 3), D3 (Argon2id), D8 (`Mailer` interface) but acceptance of D1–D10 is not recorded. |
 | BE-1 Foundation | 🟢 Done | Compose stack, structured logging + request IDs, error envelope, pagination, content mixin, real readiness check, strict mypy, PostgreSQL test setup, CI workflow. Dependencies audited clean (FastAPI 0.165.2). |
 | BE-2 Schema & seed | 🟢 Done | All 39 tables, migrations 0001–0007 (round trip + no drift), audit trigger, generated `tsvector` search, content mixins, expanded permission seed, constraint tests, schema docs. Demo seed has no content records yet. |
-| BE-3 Auth & RBAC | 🟢 Mostly done | All auth flows, CSRF/Origin, lockout, rate limit, mailer, permission dependency + startup check, user management, audit hooks. Missing: generated role × route matrix test, `GET /admin/users/{id}`. |
-| BE-4 – BE-10 | ⛔ Not started | |
+| BE-3 Auth & RBAC | 🟢 Done | All auth flows, CSRF/Origin, lockout, rate limit, mailer, permission dependency + startup check, user management (incl. `GET /admin/users/{id}`), audit hooks, and a role × route permission matrix test generated from the live route table. |
+| BE-4 Media & storage | 🟢 Done | `StorageBackend` (local disk, in-memory), upload pipeline (magic-byte sniff, Pillow re-encode, EXIF stripped, WebP variants, SHA-256 de-dup, SVG sanitiser for logos), admin media API, public cached serving, private storage namespace. |
+| BE-5 – BE-10 | ⛔ Not started | |
 
-**Test status:** 118 tests pass against PostgreSQL 16 (`TEST_DATABASE_URL` → the Compose `savexa_test` database), including migration round trip, drift check, audit trigger, `citext`, and content/inquiry constraint tests. Without `TEST_DATABASE_URL` the suite falls back to SQLite (42 pass, 76 PostgreSQL-only skipped).
+**Test status:** 159 tests pass against PostgreSQL 16 (`TEST_DATABASE_URL` → the Compose `savexa_test` database), including migration round trip, drift check, audit trigger, `citext`, and content/inquiry constraint tests. Without `TEST_DATABASE_URL` the suite falls back to SQLite (83 pass, 76 PostgreSQL-only skipped).
 
 ### Known deviations from this plan
 
@@ -28,7 +29,11 @@
 - Permission naming: the backend seed uses `blog_post:*`; the frontend plan says `blog:*`. Unresolved — pick one before FE-10.
 - The demo seed was not extended with content records yet; add `[DEMO]` content with the BE-5 endpoints.
 
-**Recommended next steps:** install the pre-commit hooks (blocked by Windows Application Control on the dev machine); record D1–D10 decisions; add the BE-3 permission-matrix test before BE-4.
+- Public media is served at `/api/v1/public/media/{key}` (API-prefixed, `media/…` keys only); the frontends should use the `url`/`variants` returned by the API rather than build URLs.
+- Media de-duplication is by SHA-256 of the *re-encoded* bytes; a repeat upload returns the existing asset (200, not 201) and ignores the new `alt_text`/`kind`.
+- Inquiry attachments (BE-7) will use the `private/…` key namespace; the storage layer and public route already refuse it. The upload endpoint for them is not built yet.
+
+**Recommended next steps:** install the pre-commit hooks (blocked by Windows Application Control on the dev machine); record D1–D10 decisions; start BE-5 (core content).
 
 ---
 
@@ -564,10 +569,10 @@ Size key: S ≈ days, M ≈ 1–2 weeks, L ≈ 2–3 weeks for one engineer. The
 - [x] Cookie issuing, CSRF double-submit, Origin allow-list; lockout and login rate limit.
 - [x] Invitation and password-reset one-time tokens; `Mailer` interface with console and SMTP adapters.
 - [x] `current_user` and `require(permission)` dependencies; startup check for unprotected admin routes.
-- [x] User management endpoints (invite, list, change role, disable, revoke sessions). — *`GET /admin/users/{id}` not yet implemented.*
+- [x] User management endpoints (invite, list, detail, change role, disable, revoke sessions).
 - [x] Audit service and hooks. — *Covers auth and user events; content/settings/media hooks come with their phases.*
 
-*Outstanding for BE-3 exit:* the role × route permission matrix test generated from the route table (current tests check that every admin route has auth + a permission dependency, and test representative roles), and running the auth tests against PostgreSQL rather than SQLite.
+*BE-3 exit met:* `test_permission_matrix_is_enforced_for_every_role_and_admin_route` derives every admin route and its required permission from the route table and checks anonymous (401), super admin, admin and editor against the seeded role grants. The auth suite runs on PostgreSQL in CI.
 
 **Verify (pytest):** every role × representative admin endpoint matrix; expired and tampered tokens; refresh reuse revokes family; missing/incorrect CSRF → 403; lockout after repeated failures; disabled user cannot refresh; passwords never logged or returned.
 **Exit:** Permission matrix test is generated from the route table and passes. **Unblocks:** FE-10.
@@ -576,10 +581,10 @@ Size key: S ≈ days, M ≈ 1–2 weeks, L ≈ 2–3 weeks for one engineer. The
 
 **Goal:** Safe uploads and delivery.
 **Work**
-- [ ] `StorageBackend` protocol, local implementation, factory by env.
-- [ ] Upload service: size/type limits, magic-byte sniff, Pillow re-encode, variants, hash de-duplication, SVG sanitiser for logos.
-- [ ] Media endpoints (list, upload, patch, delete with in-use check); public serving route with cache headers; usage counting.
-- [ ] Private storage path for inquiry attachments.
+- [x] `StorageBackend` protocol, local implementation, factory by env. — *`STORAGE_BACKEND=local|memory`; S3 later.*
+- [x] Upload service: size/type limits, magic-byte sniff, Pillow re-encode, variants, hash de-duplication, SVG sanitiser for logos.
+- [x] Media endpoints (list, upload, patch, delete with in-use check); public serving route with cache headers; usage counting.
+- [x] Private storage path for inquiry attachments. — *Namespace and isolation done and tested; the attachment upload itself is BE-7.*
 
 **Verify:** polyglot and renamed-executable uploads rejected; oversized file → 413; EXIF removed; delete of in-use asset → 409; private keys unreachable anonymously.
 **Exit:** Storage can be swapped by config in a test using an in-memory backend.

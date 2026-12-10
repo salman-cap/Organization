@@ -64,3 +64,6 @@ INQUIRY_STATUSES: Final = (
 )
 ATTACHMENT_SCAN_STATUSES: Final = ("pending", "clean", "infected", "skipped")
 INQUIRY_MIN_DESCRIPTION_LENGTH: Final = 30
+
+# Shared media library (media_assets.kind). Mirrors ck_media_assets_kind in migration 0002.
+MEDIA_KINDS: Final = ("project", "product", "company", "blog", "logo", "other")

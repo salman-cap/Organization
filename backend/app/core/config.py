@@ -38,6 +38,14 @@ class Settings(BaseSettings):
     smtp_from_email: str | None = None
     smtp_use_tls: bool = True
 
+    # Media storage (plan §7). Private keys (``private/...``) live under a separate root that is
+    # never served by the public media route.
+    storage_backend: str = Field(default="local", pattern=r"^(local|memory)$")
+    media_root: str = Field(default="storage/public")
+    private_media_root: str = Field(default="storage/private")
+    max_upload_bytes: int = Field(default=10 * 1024 * 1024, ge=1)
+    max_image_pixels: int = Field(default=40_000_000, ge=1)
+
     model_config = SettingsConfigDict(
         env_file=".env",
         env_prefix="",
