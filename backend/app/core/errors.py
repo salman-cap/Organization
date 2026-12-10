@@ -104,6 +104,13 @@ class PermissionDeniedError(AppError):
     code = "forbidden"
 
 
+class UnprocessableError(AppError):
+    """Well-formed request that breaks a business rule (maps to 422, like field validation)."""
+
+    status_code = 422
+    code = "validation_error"
+
+
 class ServiceUnavailableError(AppError):
     status_code = 503
     code = "service_unavailable"

@@ -1,4 +1,4 @@
-﻿"""Generate backend/docs/database-schema.md from the SQLAlchemy metadata."""
+"""Generate backend/docs/database-schema.md from the SQLAlchemy metadata."""
 
 from pathlib import Path
 
@@ -86,4 +86,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-

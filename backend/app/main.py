@@ -10,9 +10,11 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.api.health import router as health_router
 from app.api.route_inspection import verify_admin_routes_are_protected
 from app.api.v1.admin import router as admin_router
+from app.api.v1.admin_content import routers as admin_content_routers
 from app.api.v1.admin_media import router as admin_media_router
 from app.api.v1.auth import router as auth_router
 from app.api.v1.public import router as public_router
+from app.api.v1.public_content import router as public_content_router
 from app.core.config import Settings, settings
 from app.core.errors import register_exception_handlers
 from app.core.logging import configure_logging
@@ -56,9 +58,12 @@ def create_app(app_settings: Settings = settings) -> FastAPI:
 
     application.include_router(health_router)
     application.include_router(public_router, prefix=app_settings.api_v1_prefix)
+    application.include_router(public_content_router, prefix=app_settings.api_v1_prefix)
     application.include_router(auth_router, prefix=app_settings.api_v1_prefix)
     application.include_router(admin_router, prefix=app_settings.api_v1_prefix)
     application.include_router(admin_media_router, prefix=app_settings.api_v1_prefix)
+    for content_router in admin_content_routers:
+        application.include_router(content_router, prefix=app_settings.api_v1_prefix)
 
     @application.get("/", include_in_schema=False)
     def root() -> dict[str, Any]:

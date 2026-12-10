@@ -1,7 +1,7 @@
 # SAVEXA — Backend Plan
 
 **Scope:** Central FastAPI + PostgreSQL backend serving two independent React apps (public website, admin application).
-**Status:** In progress — BE-1 to BE-4 complete, BE-5 onwards not started. BE-0 sign-off was not formally recorded (see below).
+**Status:** In progress — BE-1 to BE-5 complete, BE-6 onwards not started. BE-0 sign-off was not formally recorded (see below).
 **Last status review:** 2026-12-08
 **Companion documents:** `SAVEXA-frontend-plan.md`, `savexa-ui-screens.html`.
 
@@ -16,9 +16,10 @@
 | BE-2 Schema & seed | 🟢 Done | All 39 tables, migrations 0001–0007 (round trip + no drift), audit trigger, generated `tsvector` search, content mixins, expanded permission seed, constraint tests, schema docs. Demo seed has no content records yet. |
 | BE-3 Auth & RBAC | 🟢 Done | All auth flows, CSRF/Origin, lockout, rate limit, mailer, permission dependency + startup check, user management (incl. `GET /admin/users/{id}`), audit hooks, and a role × route permission matrix test generated from the live route table. |
 | BE-4 Media & storage | 🟢 Done | `StorageBackend` (local disk, in-memory), upload pipeline (magic-byte sniff, Pillow re-encode, EXIF stripped, WebP variants, SHA-256 de-dup, SVG sanitiser for logos), admin media API, public cached serving, private storage namespace. |
-| BE-5 – BE-10 | ⛔ Not started | |
+| BE-5 Core content | 🟢 Done | Services, projects, case studies, technologies, project categories: admin CRUD + child collections, workflow engine, one `public_scope()` rule, separate `Public*` schemas, public catalogue with filters/FTS/sort/pagination/ETag, preview tokens, verified-results rule, HTML sanitiser, frozen OpenAPI contract. |
+| BE-6 – BE-10 | ⛔ Not started | |
 
-**Test status:** 159 tests pass against PostgreSQL 16 (`TEST_DATABASE_URL` → the Compose `savexa_test` database), including migration round trip, drift check, audit trigger, `citext`, and content/inquiry constraint tests. Without `TEST_DATABASE_URL` the suite falls back to SQLite (83 pass, 76 PostgreSQL-only skipped).
+**Test status:** 208 tests pass against PostgreSQL 16 (`TEST_DATABASE_URL` → the Compose `savexa_test` database), including migration round trip, drift check, audit trigger, `citext`, and content/inquiry constraint tests. Without `TEST_DATABASE_URL` the suite falls back to SQLite (127 pass, 81 PostgreSQL-only skipped).
 
 ### Known deviations from this plan
 
@@ -33,7 +34,12 @@
 - Media de-duplication is by SHA-256 of the *re-encoded* bytes; a repeat upload returns the existing asset (200, not 201) and ignores the new `alt_text`/`kind`.
 - Inquiry attachments (BE-7) will use the `private/…` key namespace; the storage layer and public route already refuse it. The upload endpoint for them is not built yet.
 
-**Recommended next steps:** install the pre-commit hooks (blocked by Windows Application Control on the dev machine); record D1–D10 decisions; start BE-5 (core content).
+- BE-5 workflow notes: Admin may publish straight from `draft` (no second reviewer needed); `archive` works from any live state; an archived item is restored with `unpublish`. Publishing requires `summary`/`short_description` (422 `publish_incomplete`). Published items cannot be deleted until archived. `PUT` of case-study results resets verification when a result's wording/evidence changes.
+- Rich-text sanitising (`app/core/html_sanitizer.py`) landed in BE-5 rather than BE-6 because projects/services/case studies already store HTML; BE-6 only needs to apply it to its own fields.
+- Contract Freeze 1: `backend/docs/openapi-contract-1.json`, enforced by `tests/test_openapi_contract.py`. Change it deliberately with `python -m scripts.export_openapi --contract`.
+- Demo seed still has no content; with BE-5 endpoints available it can now be added through the services.
+
+**Recommended next steps:** install the pre-commit hooks (blocked by Windows Application Control on the dev machine); record D1–D10 decisions; start BE-6 (products, updates, blog, testimonials, team).
 
 ---
 
@@ -593,12 +599,12 @@ Size key: S ≈ days, M ≈ 1–2 weeks, L ≈ 2–3 weeks for one engineer. The
 
 **Goal:** The portfolio core, with the visibility rule enforced.
 **Work**
-- [ ] Repositories and services for categories, technologies, services (+points, +reorder), projects (+points, technologies, media), case studies (+results, media, related projects).
-- [ ] Workflow engine (draft → review → published → archived) with role checks; `published_at` and `published_by` stamping; slug generation and uniqueness.
-- [ ] `public_scope()` helper; separate `Public*` and `Admin*` Pydantic schemas.
-- [ ] Public list endpoints: filter by category/status/technology, full-text `q`, sorting, pagination.
-- [ ] Preview-token mechanism.
-- [ ] Case-study results verification rule (public API returns only verified, client-approved rows).
+- [x] Repositories and services for categories, technologies, services (+points, +reorder), projects (+points, technologies, media), case studies (+results, media, related projects).
+- [x] Workflow engine (draft → review → published → archived) with role checks; `published_at` and `published_by` stamping; slug generation and uniqueness.
+- [x] `public_scope()` helper; separate `Public*` and `Admin*` Pydantic schemas.
+- [x] Public list endpoints: filter by category/status/technology, full-text `q`, sorting, pagination.
+- [x] Preview-token mechanism. — *30-minute signed token; `GET /public/preview/{token}` returns the public shape, `no-store` + `noindex`.*
+- [x] Case-study results verification rule (public API returns only verified, client-approved rows).
 
 **Verify:** leak canary test across all states; independence test (completed+private, in_progress+public, etc. each behaves correctly); filter/sort/pagination edge cases; N+1 query check (query-count assertions on list endpoints).
 **Exit (Contract Freeze 1):** OpenAPI for services/projects/case-studies/technologies frozen. **Unblocks:** FE-5, FE-6, FE-12.
