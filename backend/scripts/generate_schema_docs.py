@@ -18,9 +18,9 @@ def render_schema() -> str:
         "Generated from the SQLAlchemy model metadata. Re-run "
         "`python -m scripts.generate_schema_docs` after model changes.",
         "",
-        "The initial BE-2 schema covers identity, taxonomy, shared media/settings, and "
-        "append-only audit records. Content and inquiry tables are added by their "
-        "planned follow-up phases.",
+        "The complete BE-2 schema: identity, taxonomy, shared media/settings, "
+        "append-only audit records, public content (projects, case studies, services, "
+        "products, updates, blog, testimonials, team) and private inquiries.",
         "",
     ]
     for table in sorted(Base.metadata.sorted_tables, key=lambda item: item.name):

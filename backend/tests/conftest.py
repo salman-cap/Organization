@@ -44,6 +44,19 @@ def postgres_engine() -> Generator[Engine, None, None]:
 
 
 @pytest.fixture
+def pg(
+    postgres_engine: Engine, session_factory: sessionmaker[Session]
+) -> Generator[Session, None, None]:
+    """A session on the PostgreSQL test database; the test is skipped without one.
+
+    For schema tests that rely on database behaviour SQLite does not have: enforced foreign
+    keys, ``ON DELETE`` rules, generated ``tsvector`` columns and ``citext``.
+    """
+    with session_factory() as session:
+        yield session
+
+
+@pytest.fixture
 def session_factory(request: pytest.FixtureRequest) -> Generator[sessionmaker[Session], None, None]:
     """A sessionmaker whose writes are discarded after the test.
 

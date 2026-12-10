@@ -1,7 +1,7 @@
 # SAVEXA — Backend Plan
 
 **Scope:** Central FastAPI + PostgreSQL backend serving two independent React apps (public website, admin application).
-**Status:** In progress — BE-1 complete (CI not yet run), BE-2 partially complete, BE-3 mostly complete, BE-4 onwards not started. BE-0 sign-off was not formally recorded (see below).
+**Status:** In progress — BE-1 and BE-2 complete, BE-3 mostly complete, BE-4 onwards not started. BE-0 sign-off was not formally recorded (see below).
 **Last status review:** 2026-12-08
 **Companion documents:** `SAVEXA-frontend-plan.md`, `savexa-ui-screens.html`.
 
@@ -13,20 +13,22 @@
 |---|---|---|
 | BE-0 Sign-off | ⚠️ Skipped | No `docs/` or ADRs. Code follows D2 (sync SQLAlchemy + psycopg 3), D3 (Argon2id), D8 (`Mailer` interface) but acceptance of D1–D10 is not recorded. |
 | BE-1 Foundation | 🟢 Done | Compose stack, structured logging + request IDs, error envelope, pagination, content mixin, real readiness check, strict mypy, PostgreSQL test setup, CI workflow. Dependencies audited clean (FastAPI 0.165.2). |
-| BE-2 Schema & seed | 🟡 Partial | Identity, taxonomy, media, settings, audit tables + migrations 0001–0004, audit trigger, baseline and demo seeds, schema docs. Missing: content and inquiry tables, `tsvector` search, content mixin. |
+| BE-2 Schema & seed | 🟢 Done | All 39 tables, migrations 0001–0007 (round trip + no drift), audit trigger, generated `tsvector` search, content mixins, expanded permission seed, constraint tests, schema docs. Demo seed has no content records yet. |
 | BE-3 Auth & RBAC | 🟢 Mostly done | All auth flows, CSRF/Origin, lockout, rate limit, mailer, permission dependency + startup check, user management, audit hooks. Missing: generated role × route matrix test, `GET /admin/users/{id}`. |
 | BE-4 – BE-10 | ⛔ Not started | |
 
-**Test status:** 46 tests pass against PostgreSQL 16 (`TEST_DATABASE_URL` → the Compose `savexa_test` database), including migration round trip, drift check, audit trigger and `citext`. Without `TEST_DATABASE_URL` the suite falls back to SQLite (42 pass, 4 PostgreSQL-only skipped).
+**Test status:** 118 tests pass against PostgreSQL 16 (`TEST_DATABASE_URL` → the Compose `savexa_test` database), including migration round trip, drift check, audit trigger, `citext`, and content/inquiry constraint tests. Without `TEST_DATABASE_URL` the suite falls back to SQLite (42 pass, 76 PostgreSQL-only skipped).
 
 ### Known deviations from this plan
 
 - `GET /public/site` returns hardcoded placeholder data (including an invented contact email/phone) instead of projecting `site_settings`.
 - `GET /admin/dashboard/summary` returns hardcoded zero metrics.
 - Schema docs live in `backend/docs/database-schema.md`, not the top-level `docs/`.
-- Content and inquiry tables were deferred to their feature phases (BE-5 to BE-7) rather than created in BE-2.
+- BE-2 additions beyond the plan: a `milestones` table (owned by exactly one project or product, `ck_milestones_single_owner`), `projects.is_featured`, and the content mixin split into `SlugMixin` / `PublicationMixin` / `SeoMixin` (testimonials use publication only). `inquiries.consent_at` is NOT NULL.
+- Permission naming: the backend seed uses `blog_post:*`; the frontend plan says `blog:*`. Unresolved — pick one before FE-10.
+- The demo seed was not extended with content records yet; add `[DEMO]` content with the BE-5 endpoints.
 
-**Recommended next steps:** confirm the first CI run is green; install the pre-commit hooks (blocked by Windows Application Control on the dev machine); record D1–D10 decisions; then finish BE-2 (content and inquiry tables) and the BE-3 permission-matrix test before BE-4.
+**Recommended next steps:** install the pre-commit hooks (blocked by Windows Application Control on the dev machine); record D1–D10 decisions; add the BE-3 permission-matrix test before BE-4.
 
 ---
 
@@ -544,11 +546,12 @@ Size key: S ≈ days, M ≈ 1–2 weeks, L ≈ 2–3 weeks for one engineer. The
 
 **Goal:** The complete schema exists and is reproducible.
 **Work**
-- [ ] SQLAlchemy models for every table in §3.3, with constraints, indexes, generated `tsvector` columns. — *Partial: identity, taxonomy, media, settings, audit models done; content and inquiry models and `tsvector` columns missing.*
-- [ ] Alembic migrations by domain (identity, taxonomy+media, content, inquiries, audit). Audit-immutability trigger. — *Partial: 0001 identity, 0002 taxonomy+media, 0003 audit (with trigger), 0004 auth hardening; content and inquiries missing.*
+- [x] SQLAlchemy models for every table in §3.3, with constraints, indexes, generated `tsvector` columns. — *39 tables; weighted generated `tsvector` + GIN on `projects` and `blog_posts`.*
+- [x] Alembic migrations by domain (identity, taxonomy+media, content, inquiries, audit). Audit-immutability trigger. — *0001 identity, 0002 taxonomy+media, 0003 audit (with trigger), 0004 auth hardening, 0005 projects/case studies/services, 0006 products/updates/blog/people, 0007 inquiries.*
 - [x] Seed script: roles, permissions, role-permission map, project categories, technologies from the real stack, default settings groups, first Super Admin from env. **No invented portfolio content.**
 - [x] A separate, clearly named **dev-only demo seed** that creates obviously fake records (flagged `[DEMO]`) so the frontends can be developed; it refuses to run in production mode.
-- [x] `docs/database-schema.md` generated from models. — *Located at `backend/docs/database-schema.md`; covers only the tables built so far.*
+- [x] `docs/database-schema.md` generated from models. — *Located at `backend/docs/database-schema.md`; covers all 39 tables.*
+- [x] Constraint tests on PostgreSQL: `tests/test_content_schema.py`, `tests/test_inquiry_schema.py` (each asserts the specific constraint that fired).
 
 **Verify:** `alembic upgrade head` on empty DB; `downgrade base` then `upgrade head` round-trips; `alembic check` reports no drift; constraint tests (bad enums, date order, duplicate slugs, FK restrict) pass.
 **Exit:** Schema reviewed against the ER diagram.
