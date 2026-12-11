@@ -20,7 +20,7 @@ def test_foundation_seed_is_idempotent(session_factory: sessionmaker[Session]) -
         assert session.scalar(select(func.count()).select_from(Role)) == 3
         assert session.scalar(select(func.count()).select_from(Permission)) == len(PERMISSION_DATA)
         assert session.scalar(select(func.count()).select_from(ProjectCategory)) == 4
-        assert session.scalar(select(func.count()).select_from(SiteSetting)) == 7
+        assert session.scalar(select(func.count()).select_from(SiteSetting)) == 8
         editor = session.scalar(select(Role).where(Role.key == "editor"))
         assert editor is not None
         assert {permission.key for permission in editor.permissions} >= {

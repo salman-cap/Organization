@@ -131,6 +131,7 @@ DEFAULT_SETTINGS: dict[str, dict[str, object]] = {
     "footer": {},
     "navigation": {"items": []},
     "theme": {},
+    "content_version": {"version": "0"},
 }
 CATEGORY_DATA = (
     ("Web Applications", "web-applications"),

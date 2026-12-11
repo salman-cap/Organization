@@ -35,6 +35,9 @@ def enforce_login_rate_limit(ip: str, email: str) -> None:
             _attempts[key].append(now)
 
 
+_MAX_TRACKED_KEYS = 10_000
+
+
 class SlidingWindowLimiter:
     """In-process sliding-window counter (decision D6: no Redis in the stack yet)."""
 
@@ -46,6 +49,10 @@ class SlidingWindowLimiter:
         """Record an attempt; return False when ``key`` is already at ``limit`` in the window."""
         now = time.monotonic()
         with self._lock:
+            if len(self._hits) > _MAX_TRACKED_KEYS:  # bound memory under address spraying
+                stale = [k for k, v in self._hits.items() if not v or now - v[-1] >= window_seconds]
+                for k in stale:
+                    del self._hits[k]
             hits = self._hits[key]
             while hits and now - hits[0] >= window_seconds:
                 hits.popleft()
@@ -60,6 +67,7 @@ class SlidingWindowLimiter:
 
 
 inquiry_burst_limiter = SlidingWindowLimiter()
+public_read_limiter = SlidingWindowLimiter()
 
 
 def reset_login_rate_limits() -> None:
@@ -67,3 +75,4 @@ def reset_login_rate_limits() -> None:
     with _lock:
         _attempts.clear()
     inquiry_burst_limiter.reset()
+    public_read_limiter.reset()

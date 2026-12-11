@@ -120,6 +120,7 @@ class PublicSeoDefaults(BaseModel):
 
 class PublicSite(BaseModel):
     name: str
+    content_version: str = "0"  # changes whenever public content does
     tagline: str | None = None
     short_description: str | None = None
     logo_light: MediaOut | None = None

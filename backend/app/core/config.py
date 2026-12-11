@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from pydantic import Field, SecretStr
+from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -58,8 +58,21 @@ class Settings(BaseSettings):
     # None = keep inquiries forever. Retention policy is still to be agreed (plan §6).
     inquiry_retention_days: int | None = Field(default=None, ge=1)
     captcha_provider: str = Field(default="none", pattern=r"^(none)$")
+    # Public API hardening (plan BE-9). 0 disables the read limit.
+    public_read_limit_per_minute: int = Field(default=300, ge=0)
+    rate_limit_exempt_ips: list[str] = Field(default_factory=list)  # e.g. an SSR server
+    # Called after publicly visible content changes (only needed for a prerendered site, D1).
+    rebuild_webhook_url: str | None = None
+    rebuild_webhook_token: SecretStr | None = None
     # Public website origin: used for absolute links in the RSS feed and sitemap data.
     public_site_url: str = Field(default="http://localhost:5173")
+
+    @field_validator("rebuild_webhook_url")
+    @classmethod
+    def _http_only(cls, value: str | None) -> str | None:
+        if value and not value.startswith(("http://", "https://")):
+            raise ValueError("must be an http(s) URL")
+        return value or None
 
     model_config = SettingsConfigDict(
         env_file=".env",

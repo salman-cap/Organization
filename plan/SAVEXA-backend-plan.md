@@ -1,7 +1,7 @@
 # SAVEXA — Backend Plan
 
 **Scope:** Central FastAPI + PostgreSQL backend serving two independent React apps (public website, admin application).
-**Status:** In progress — BE-1 to BE-8 complete, BE-9 onwards not started. BE-0 sign-off was not formally recorded (see below).
+**Status:** In progress — BE-1 to BE-9 complete (see the load-check caveat), BE-10 not started. BE-0 sign-off was not formally recorded (see below).
 **Last status review:** 2026-12-11
 **Companion documents:** `SAVEXA-frontend-plan.md`, `savexa-ui-screens.html`.
 
@@ -20,9 +20,10 @@
 | BE-6 Products, updates, blog, testimonials, team | 🟢 Done | Products (+features/media/technologies/milestones), updates with the linked-entity disclosure guard, blog (categories, tags, reading time, weighted search, author name only), testimonials (approval + recorded consent), team, `/public/ongoing`, RSS, `/public/seo/urls`; leak-canary and N+1 tests extended. |
 | BE-7 Inquiries & lead capture | 🟢 Done | `GET /public/inquiries/form-token` + `POST /public/inquiries` (multipart): field-level validation, consent, honeypot, signed-form-token timing check, optional captcha adapter, link-count spam score, one generic `submission_rejected` for every bot signal, per-IP burst limit + DB-backed per-IP/per-email hourly limits (429 + `Retry-After`), duplicate detection, hashed IP, reference code `SX-<year>-XXXXXX`, PDF/JPEG/PNG/WebP attachment in private storage. Admin list/detail/PATCH (status, assignee)/notes/attachment download with history + audit rows; optional notification email; `scripts/purge_inquiries.py` (dry run by default). |
 | BE-8 Dashboard, settings, audit | 🟢 Done | `/admin/dashboard/summary`, `/inquiries-timeseries`, `/pipeline`, `/recent-activity`; `GET/PUT /admin/settings/{key}` with a validated model per group; `/public/site` projects the stored settings (ETag); `/admin/audit-logs` with filters and CSV export (audited, formula-injection safe). |
-| BE-9 – BE-10 | ⛔ Not started | |
+| BE-9 Public hardening & performance | 🟡 Done, one caveat | ETag/304 on all public reads, gzip, per-IP read limit, security headers on every response, refusal to start in production with unsafe settings, `content_version` + optional rebuild webhook, `scripts/load_check.py`. Paginated lists meet p95 < 200 ms on 1,200 rows; unpaginated `/public/ongoing` does not when over 1,000 items qualify. |
+| BE-10 | ⛔ Not started | |
 
-**Test status:** 282 tests pass against PostgreSQL 16 (`TEST_DATABASE_URL` → the Compose `savexa_test` database), including migration round trip, drift check, audit trigger, `citext`, and content/inquiry constraint tests. Without `TEST_DATABASE_URL` the suite falls back to SQLite (202 pass, 80 PostgreSQL-only skipped).
+**Test status:** 314 tests pass against PostgreSQL 16 (`TEST_DATABASE_URL` → the Compose `savexa_test` database), including migration round trip, drift check, audit trigger, `citext`, and content/inquiry constraint tests. Without `TEST_DATABASE_URL` the suite falls back to SQLite (234 pass, 80 PostgreSQL-only skipped).
 
 ### Known deviations from this plan
 
@@ -48,7 +49,9 @@
 - Contract Freeze 3 (inquiries) is not yet snapshotted, nor is Freeze 2.
 - BE-8 notes: dashboard "active" = `in_progress`; "pending inquiries" = reviewed, contacted, proposal_sent, in_discussion (`new` is counted separately). Editors get `null` inquiry counts, 403 on pipeline/time series, and only content events in recent activity. Time series buckets are UTC months. A settings `PUT` replaces the whole group; `/public/site` has a new shape (nothing invented: empty until an Admin fills it in), and hidden navigation items are omitted. Media used by a setting cannot be deleted. Audit `action` filter accepts an exact name, a `prefix.` or a `.suffix`; export is capped at 10,000 rows (`X-Export-Truncated`). `content_version` and the rebuild hook stay with BE-9.
 
-**Recommended next steps:** install the pre-commit hooks (blocked by Windows Application Control on the dev machine); record D1–D10 decisions; snapshot Contract Freezes 2 and 3; start BE-9 (public API hardening and performance).
+- BE-9 notes: load check (1,200 rows per content type, local PostgreSQL, 2026-12-11): every list SQL statement ran in about 10 ms or less under `EXPLAIN ANALYZE`, so no indexes were added; paginated lists p95 about 20–110 ms. `/public/ongoing` took about 390 ms with ~1,100 ongoing items and `/public/seo/urls` and `/public/services` (also unpaginated) 140–260 ms between runs; realistic volumes are far smaller, and paginating them would change the API contract. Production mode (`ENVIRONMENT=production`) requires a strong JWT secret, a non-default database password and https origins/URLs, and disables docs and OpenAPI. Behind a proxy, set uvicorn `--forwarded-allow-ips` or all visitors share one rate-limit bucket; an SSR server needs `RATE_LIMIT_EXEMPT_IPS`. Rate limits are per process (D6). `content_version` over-announces by design (e.g. draft child rows).
+
+**Recommended next steps:** install the pre-commit hooks (blocked by Windows Application Control on the dev machine); record D1–D10 decisions; snapshot Contract Freezes 2 and 3; start BE-10 (quality gate, security review, handover).
 
 ---
 
@@ -656,11 +659,11 @@ Size key: S ≈ days, M ≈ 1–2 weeks, L ≈ 2–3 weeks for one engineer. The
 
 **Goal:** Fast, cache-friendly, abuse-resistant public surface.
 **Work**
-- [ ] ETag and cache headers; conditional GET; gzip.
-- [ ] Rate limits on all public routes (generous reads, strict writes).
-- [ ] `EXPLAIN` review of every list/search query; add or adjust indexes; seed 1,000+ rows for load check.
-- [ ] Security headers middleware; production-mode startup validation (no default secrets, CORS set, docs disabled).
-- [ ] Publish-event hook: updates `content_version` and (if D1 = prerender) calls a configurable rebuild webhook.
+- [x] ETag and cache headers; conditional GET; gzip.
+- [x] Rate limits on all public routes (generous reads, strict writes).
+- [x] `EXPLAIN` review of every list/search query; add or adjust indexes; seed 1,000+ rows for load check.
+- [x] Security headers middleware; production-mode startup validation (no default secrets, CORS set, docs disabled).
+- [x] Publish-event hook: updates `content_version` and (if D1 = prerender) calls a configurable rebuild webhook.
 
 **Verify:** public list p95 < 200 ms on 1,000 rows locally; conditional requests return 304; headers present on every response.
 **Unblocks:** FE-9.

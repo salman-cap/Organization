@@ -8,7 +8,7 @@ from fastapi import APIRouter, Depends, Query, Request, Response
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_db
-from app.api.public_cache import CACHE_CONTROL, public_response
+from app.api.public_cache import cached_body, public_response
 from app.core.constants import PRODUCT_STATUSES, UPDATE_CATEGORIES
 from app.schemas import content as schemas
 from app.schemas.common import DataResponse, ListResponse
@@ -136,12 +136,8 @@ def public_blog_tags(request: Request, session: Db) -> Response:
 
 
 @router.get("/blog/feed.xml", response_class=Response)
-def blog_feed(session: Db) -> Response:
-    return Response(
-        discovery_service.blog_feed_xml(session),
-        media_type="application/rss+xml",
-        headers={"Cache-Control": CACHE_CONTROL},
-    )
+def blog_feed(request: Request, session: Db) -> Response:
+    return cached_body(request, discovery_service.blog_feed_xml(session), "application/rss+xml")
 
 
 @router.get("/testimonials", response_model=DataResponse[list[schemas.PublicTestimonial]])
