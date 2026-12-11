@@ -45,6 +45,19 @@ class Settings(BaseSettings):
     private_media_root: str = Field(default="storage/private")
     max_upload_bytes: int = Field(default=10 * 1024 * 1024, ge=1)
     max_image_pixels: int = Field(default=40_000_000, ge=1)
+    # Inquiries (plan BE-7)
+    inquiry_ip_burst_per_minute: int = Field(default=10, ge=1)  # all attempts, in-process
+    inquiry_ip_limit_per_hour: int = Field(default=10, ge=1)  # accepted, from the database
+    inquiry_email_limit_per_hour: int = Field(default=3, ge=1)
+    inquiry_min_fill_seconds: int = Field(default=3, ge=0)
+    inquiry_form_token_max_age_seconds: int = Field(default=86400, ge=60)
+    inquiry_spam_reject_score: int = Field(default=60, ge=1)
+    inquiry_dedupe_hours: int = Field(default=24, ge=1)
+    inquiry_max_attachment_bytes: int = Field(default=5 * 1024 * 1024, ge=1)
+    inquiry_notification_email: str | None = None
+    # None = keep inquiries forever. Retention policy is still to be agreed (plan §6).
+    inquiry_retention_days: int | None = Field(default=None, ge=1)
+    captcha_provider: str = Field(default="none", pattern=r"^(none)$")
     # Public website origin: used for absolute links in the RSS feed and sitemap data.
     public_site_url: str = Field(default="http://localhost:5173")
 

@@ -150,6 +150,9 @@ EXEMPT = {
     "/api/v1/public/health",
     "/api/v1/public/media/{key:path}",  # content-addressed files, not catalogue rows
     "/api/v1/public/preview/{token}",  # signed token; covered by the preview tests
+    # Write-only lead capture; no stored content is ever read back (tests/test_inquiries.py).
+    "/api/v1/public/inquiries",
+    "/api/v1/public/inquiries/form-token",
 }
 
 

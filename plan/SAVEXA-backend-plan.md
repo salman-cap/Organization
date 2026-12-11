@@ -1,13 +1,13 @@
 # SAVEXA — Backend Plan
 
 **Scope:** Central FastAPI + PostgreSQL backend serving two independent React apps (public website, admin application).
-**Status:** In progress — BE-1 to BE-6 complete, BE-7 onwards not started. BE-0 sign-off was not formally recorded (see below).
-**Last status review:** 2026-12-08
+**Status:** In progress — BE-1 to BE-7 complete, BE-8 onwards not started. BE-0 sign-off was not formally recorded (see below).
+**Last status review:** 2026-12-11
 **Companion documents:** `SAVEXA-frontend-plan.md`, `savexa-ui-screens.html`.
 
 ---
 
-## Implementation status (as of 2026-12-08)
+## Implementation status (as of 2026-12-11)
 
 | Phase | Status | Summary |
 |---|---|---|
@@ -18,9 +18,10 @@
 | BE-4 Media & storage | 🟢 Done | `StorageBackend` (local disk, in-memory), upload pipeline (magic-byte sniff, Pillow re-encode, EXIF stripped, WebP variants, SHA-256 de-dup, SVG sanitiser for logos), admin media API, public cached serving, private storage namespace. |
 | BE-5 Core content | 🟢 Done | Services, projects, case studies, technologies, project categories: admin CRUD + child collections, workflow engine, one `public_scope()` rule, separate `Public*` schemas, public catalogue with filters/FTS/sort/pagination/ETag, preview tokens, verified-results rule, HTML sanitiser, frozen OpenAPI contract. |
 | BE-6 Products, updates, blog, testimonials, team | 🟢 Done | Products (+features/media/technologies/milestones), updates with the linked-entity disclosure guard, blog (categories, tags, reading time, weighted search, author name only), testimonials (approval + recorded consent), team, `/public/ongoing`, RSS, `/public/seo/urls`; leak-canary and N+1 tests extended. |
-| BE-7 – BE-10 | ⛔ Not started | |
+| BE-7 Inquiries & lead capture | 🟢 Done | `GET /public/inquiries/form-token` + `POST /public/inquiries` (multipart): field-level validation, consent, honeypot, signed-form-token timing check, optional captcha adapter, link-count spam score, one generic `submission_rejected` for every bot signal, per-IP burst limit + DB-backed per-IP/per-email hourly limits (429 + `Retry-After`), duplicate detection, hashed IP, reference code `SX-<year>-XXXXXX`, PDF/JPEG/PNG/WebP attachment in private storage. Admin list/detail/PATCH (status, assignee)/notes/attachment download with history + audit rows; optional notification email; `scripts/purge_inquiries.py` (dry run by default). |
+| BE-8 – BE-10 | ⛔ Not started | |
 
-**Test status:** 231 tests pass against PostgreSQL 16 (`TEST_DATABASE_URL` → the Compose `savexa_test` database), including migration round trip, drift check, audit trigger, `citext`, and content/inquiry constraint tests. Without `TEST_DATABASE_URL` the suite falls back to SQLite (151 pass, 80 PostgreSQL-only skipped).
+**Test status:** 263 tests pass against PostgreSQL 16 (`TEST_DATABASE_URL` → the Compose `savexa_test` database), including migration round trip, drift check, audit trigger, `citext`, and content/inquiry constraint tests. Without `TEST_DATABASE_URL` the suite falls back to SQLite (183 pass, 80 PostgreSQL-only skipped).
 
 ### Known deviations from this plan
 
@@ -33,7 +34,7 @@
 
 - Public media is served at `/api/v1/public/media/{key}` (API-prefixed, `media/…` keys only); the frontends should use the `url`/`variants` returned by the API rather than build URLs.
 - Media de-duplication is by SHA-256 of the *re-encoded* bytes; a repeat upload returns the existing asset (200, not 201) and ignores the new `alt_text`/`kind`.
-- Inquiry attachments (BE-7) will use the `private/…` key namespace; the storage layer and public route already refuse it. The upload endpoint for them is not built yet.
+- Inquiry attachments (BE-7) will use the `private/…` key namespace; the storage layer and public route already refuse it. The upload is built in BE-7 (`POST /public/inquiries`); files are downloadable only through the authenticated admin route.
 
 - BE-5 workflow notes: Admin may publish straight from `draft` (no second reviewer needed); `archive` works from any live state; an archived item is restored with `unpublish`. Publishing requires `summary`/`short_description` (422 `publish_incomplete`). Published items cannot be deleted until archived. `PUT` of case-study results resets verification when a result's wording/evidence changes.
 - Rich-text sanitising (`app/core/html_sanitizer.py`) landed in BE-5 rather than BE-6 because projects/services/case studies already store HTML; BE-6 only needs to apply it to its own fields.
@@ -44,7 +45,10 @@
 - Contract Freeze 1 was refreshed once, additively, for `PUT/GET /admin/projects/{id}/milestones` (served from the BE-6 milestone feature).
 - Contract Freeze 2 (products, updates, blog, testimonials, team, ongoing, feeds) is **not yet snapshotted**; do that after review with `python -m scripts.export_openapi --contract` extended to a second snapshot, before FE-7/FE-13 start.
 
-**Recommended next steps:** install the pre-commit hooks (blocked by Windows Application Control on the dev machine); record D1–D10 decisions; snapshot Contract Freeze 2; start BE-7 (inquiries).
+- BE-7 notes: bot signals (honeypot, bad/too-fast/stale form token, captcha, spam score ≥ 60) all return the identical 400 `submission_rejected`; only rate limits reveal themselves (429). The in-process burst limiter is per worker (decision D6: no Redis), so the DB-backed hourly limits are the real cap across workers. Duplicate = same lower(email) + identical description within 24 h → 201 with the original reference, no new row, no email. Attachments are re-encoded (images) or stored as-is (PDF, `%PDF-` magic), max 5 MB, `scan_status='skipped'` (no antivirus yet; an `infected` flag blocks download). Only a keyed HMAC of the IP is stored. Assigning needs `inquiry:assign` in addition to the route's `inquiry:write`. No captcha provider is wired (`CAPTCHA_PROVIDER=none`); add a `CaptchaVerifier`. Retention is off until a policy is agreed (`INQUIRY_RETENTION_DAYS`, `python -m scripts.purge_inquiries [--execute]`).
+- Contract Freeze 3 (inquiries) is not yet snapshotted, nor is Freeze 2.
+
+**Recommended next steps:** install the pre-commit hooks (blocked by Windows Application Control on the dev machine); record D1–D10 decisions; snapshot Contract Freezes 2 and 3; start BE-8 (dashboard, settings, audit).
 
 ---
 
@@ -629,10 +633,10 @@ Size key: S ≈ days, M ≈ 1–2 weeks, L ≈ 2–3 weeks for one engineer. The
 
 **Goal:** Real, safe lead capture and triage.
 **Work**
-- [ ] `POST /public/inquiries` (multipart) with validation, honeypot, timing check, rate limit, duplicate detection, optional captcha adapter, attachment handling, reference code.
-- [ ] Admin inquiry list/detail/status/assign/notes/status-history; attachment download.
-- [ ] Optional notification email to the business address (via `Mailer`).
-- [ ] Retention/purge command (configurable, default off until policy agreed).
+- [x] `POST /public/inquiries` (multipart) with validation, honeypot, timing check, rate limit, duplicate detection, optional captcha adapter, attachment handling, reference code.
+- [x] Admin inquiry list/detail/status/assign/notes/status-history; attachment download.
+- [x] Optional notification email to the business address (via `Mailer`).
+- [x] Retention/purge command (configurable, default off until policy agreed).
 
 **Verify:** valid submission persisted; invalid payloads return field-level errors; flood from one IP → 429; bot-like submissions rejected without revealing why; status changes write history and audit rows; Editor receives 403.
 **Exit (Contract Freeze 3).** **Unblocks:** FE-8, FE-14.

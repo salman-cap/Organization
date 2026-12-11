@@ -35,7 +35,35 @@ def enforce_login_rate_limit(ip: str, email: str) -> None:
             _attempts[key].append(now)
 
 
+class SlidingWindowLimiter:
+    """In-process sliding-window counter (decision D6: no Redis in the stack yet)."""
+
+    def __init__(self) -> None:
+        self._hits: dict[str, deque[float]] = defaultdict(deque)
+        self._lock = threading.Lock()
+
+    def hit(self, key: str, *, limit: int, window_seconds: int) -> bool:
+        """Record an attempt; return False when ``key`` is already at ``limit`` in the window."""
+        now = time.monotonic()
+        with self._lock:
+            hits = self._hits[key]
+            while hits and now - hits[0] >= window_seconds:
+                hits.popleft()
+            if len(hits) >= limit:
+                return False
+            hits.append(now)
+            return True
+
+    def reset(self) -> None:
+        with self._lock:
+            self._hits.clear()
+
+
+inquiry_burst_limiter = SlidingWindowLimiter()
+
+
 def reset_login_rate_limits() -> None:
     """Clear process-local buckets; intended for isolated tests only."""
     with _lock:
         _attempts.clear()
+    inquiry_burst_limiter.reset()
