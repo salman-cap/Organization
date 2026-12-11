@@ -18,6 +18,7 @@ from app.media.errors import PayloadTooLargeError
 from app.media.processing import process_image
 from app.models import MediaAsset, User
 from app.services.auth_service import _record_audit
+from app.services.settings_service import referenced_media_ids
 from app.storage import StorageBackend
 
 logger = logging.getLogger(__name__)
@@ -85,6 +86,10 @@ def usage_counts(session: Session, media_ids: list[UUID]) -> dict[UUID, int]:
         )
         for media_id, total in rows:
             counts[media_id] += total
+    # Settings keep media ids inside JSON, which no foreign key describes.
+    for media_id in referenced_media_ids(session):
+        if media_id in counts:
+            counts[media_id] += 1
     return counts
 
 

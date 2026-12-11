@@ -37,19 +37,6 @@ class UserUpdateRequest(BaseModel):
     is_active: bool | None = None
 
 
-@router.get("/dashboard/summary")
-async def dashboard_summary(
-    user: User = Depends(require_permission("dashboard:read")),  # noqa: B008
-) -> dict[str, object]:
-    return {
-        "data": {
-            "title": "Dashboard summary",
-            "user": user.email,
-            "metrics": {"projects": 0, "inquiries": 0, "published": 0},
-        }
-    }
-
-
 @router.get(
     "/users",
     dependencies=[Depends(require_permission("user:read"))],

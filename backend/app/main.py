@@ -10,10 +10,13 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.api.health import router as health_router
 from app.api.route_inspection import verify_admin_routes_are_protected
 from app.api.v1.admin import router as admin_router
+from app.api.v1.admin_audit import router as admin_audit_router
 from app.api.v1.admin_catalog import routers as admin_catalog_routers
 from app.api.v1.admin_content import routers as admin_content_routers
+from app.api.v1.admin_dashboard import router as admin_dashboard_router
 from app.api.v1.admin_inquiries import router as admin_inquiries_router
 from app.api.v1.admin_media import router as admin_media_router
+from app.api.v1.admin_settings import router as admin_settings_router
 from app.api.v1.auth import router as auth_router
 from app.api.v1.public import router as public_router
 from app.api.v1.public_catalog import router as public_catalog_router
@@ -69,6 +72,8 @@ def create_app(app_settings: Settings = settings) -> FastAPI:
     application.include_router(admin_router, prefix=app_settings.api_v1_prefix)
     application.include_router(admin_media_router, prefix=app_settings.api_v1_prefix)
     application.include_router(admin_inquiries_router, prefix=app_settings.api_v1_prefix)
+    for operations_router in (admin_dashboard_router, admin_settings_router, admin_audit_router):
+        application.include_router(operations_router, prefix=app_settings.api_v1_prefix)
     for content_router in [*admin_content_routers, *admin_catalog_routers]:
         application.include_router(content_router, prefix=app_settings.api_v1_prefix)
 

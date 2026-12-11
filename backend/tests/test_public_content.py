@@ -146,7 +146,7 @@ COVERED = {
     "/api/v1/public/technologies",
 }
 EXEMPT = {
-    "/api/v1/public/site",  # static placeholder, no database content
+    "/api/v1/public/site",  # settings only, public by definition (test_admin_operations.py)
     "/api/v1/public/health",
     "/api/v1/public/media/{key:path}",  # content-addressed files, not catalogue rows
     "/api/v1/public/preview/{token}",  # signed token; covered by the preview tests

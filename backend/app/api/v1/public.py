@@ -1,24 +1,26 @@
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, Response
+from fastapi import APIRouter, Depends, Request, Response
+from sqlalchemy.orm import Session
 
+from app.api.deps import get_db
+from app.api.public_cache import public_response
 from app.core.errors import NotFoundError
+from app.schemas.settings import PublicSite
+from app.services import settings_service
 from app.storage import StorageBackend, StorageKeyError, StorageNotFoundError, get_storage
 from app.storage.base import is_private, validate_key
 
 router = APIRouter(prefix="/public", tags=["public"])
 
 
-@router.get("/site")
-async def get_site() -> dict[str, object]:
-    return {
-        "data": {
-            "name": "Savexa",
-            "tagline": "Product design and engineering studio",
-            "brand": {"primary_color": "#0f172a", "accent_color": "#14b8a6"},
-            "contact": {"email": "hello@savexa.com", "phone": "+1234567890"},
-        }
-    }
+@router.get("/site", response_model=None)
+def get_site(
+    request: Request,
+    session: Session = Depends(get_db),  # noqa: B008
+    storage: StorageBackend = Depends(get_storage),  # noqa: B008
+) -> Response:
+    return public_response(request, PublicSite, settings_service.public_site(session, storage))
 
 
 @router.get("/health")

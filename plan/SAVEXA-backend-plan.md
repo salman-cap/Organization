@@ -1,7 +1,7 @@
 # SAVEXA — Backend Plan
 
 **Scope:** Central FastAPI + PostgreSQL backend serving two independent React apps (public website, admin application).
-**Status:** In progress — BE-1 to BE-7 complete, BE-8 onwards not started. BE-0 sign-off was not formally recorded (see below).
+**Status:** In progress — BE-1 to BE-8 complete, BE-9 onwards not started. BE-0 sign-off was not formally recorded (see below).
 **Last status review:** 2026-12-11
 **Companion documents:** `SAVEXA-frontend-plan.md`, `savexa-ui-screens.html`.
 
@@ -19,14 +19,13 @@
 | BE-5 Core content | 🟢 Done | Services, projects, case studies, technologies, project categories: admin CRUD + child collections, workflow engine, one `public_scope()` rule, separate `Public*` schemas, public catalogue with filters/FTS/sort/pagination/ETag, preview tokens, verified-results rule, HTML sanitiser, frozen OpenAPI contract. |
 | BE-6 Products, updates, blog, testimonials, team | 🟢 Done | Products (+features/media/technologies/milestones), updates with the linked-entity disclosure guard, blog (categories, tags, reading time, weighted search, author name only), testimonials (approval + recorded consent), team, `/public/ongoing`, RSS, `/public/seo/urls`; leak-canary and N+1 tests extended. |
 | BE-7 Inquiries & lead capture | 🟢 Done | `GET /public/inquiries/form-token` + `POST /public/inquiries` (multipart): field-level validation, consent, honeypot, signed-form-token timing check, optional captcha adapter, link-count spam score, one generic `submission_rejected` for every bot signal, per-IP burst limit + DB-backed per-IP/per-email hourly limits (429 + `Retry-After`), duplicate detection, hashed IP, reference code `SX-<year>-XXXXXX`, PDF/JPEG/PNG/WebP attachment in private storage. Admin list/detail/PATCH (status, assignee)/notes/attachment download with history + audit rows; optional notification email; `scripts/purge_inquiries.py` (dry run by default). |
-| BE-8 – BE-10 | ⛔ Not started | |
+| BE-8 Dashboard, settings, audit | 🟢 Done | `/admin/dashboard/summary`, `/inquiries-timeseries`, `/pipeline`, `/recent-activity`; `GET/PUT /admin/settings/{key}` with a validated model per group; `/public/site` projects the stored settings (ETag); `/admin/audit-logs` with filters and CSV export (audited, formula-injection safe). |
+| BE-9 – BE-10 | ⛔ Not started | |
 
-**Test status:** 263 tests pass against PostgreSQL 16 (`TEST_DATABASE_URL` → the Compose `savexa_test` database), including migration round trip, drift check, audit trigger, `citext`, and content/inquiry constraint tests. Without `TEST_DATABASE_URL` the suite falls back to SQLite (183 pass, 80 PostgreSQL-only skipped).
+**Test status:** 282 tests pass against PostgreSQL 16 (`TEST_DATABASE_URL` → the Compose `savexa_test` database), including migration round trip, drift check, audit trigger, `citext`, and content/inquiry constraint tests. Without `TEST_DATABASE_URL` the suite falls back to SQLite (202 pass, 80 PostgreSQL-only skipped).
 
 ### Known deviations from this plan
 
-- `GET /public/site` returns hardcoded placeholder data (including an invented contact email/phone) instead of projecting `site_settings`.
-- `GET /admin/dashboard/summary` returns hardcoded zero metrics.
 - Schema docs live in `backend/docs/database-schema.md`, not the top-level `docs/`.
 - BE-2 additions beyond the plan: a `milestones` table (owned by exactly one project or product, `ck_milestones_single_owner`), `projects.is_featured`, and the content mixin split into `SlugMixin` / `PublicationMixin` / `SeoMixin` (testimonials use publication only). `inquiries.consent_at` is NOT NULL.
 - Permission naming: the backend seed uses `blog_post:*`; the frontend plan says `blog:*`. Unresolved — pick one before FE-10.
@@ -47,8 +46,9 @@
 
 - BE-7 notes: bot signals (honeypot, bad/too-fast/stale form token, captcha, spam score ≥ 60) all return the identical 400 `submission_rejected`; only rate limits reveal themselves (429). The in-process burst limiter is per worker (decision D6: no Redis), so the DB-backed hourly limits are the real cap across workers. Duplicate = same lower(email) + identical description within 24 h → 201 with the original reference, no new row, no email. Attachments are re-encoded (images) or stored as-is (PDF, `%PDF-` magic), max 5 MB, `scan_status='skipped'` (no antivirus yet; an `infected` flag blocks download). Only a keyed HMAC of the IP is stored. Assigning needs `inquiry:assign` in addition to the route's `inquiry:write`. No captcha provider is wired (`CAPTCHA_PROVIDER=none`); add a `CaptchaVerifier`. Retention is off until a policy is agreed (`INQUIRY_RETENTION_DAYS`, `python -m scripts.purge_inquiries [--execute]`).
 - Contract Freeze 3 (inquiries) is not yet snapshotted, nor is Freeze 2.
+- BE-8 notes: dashboard "active" = `in_progress`; "pending inquiries" = reviewed, contacted, proposal_sent, in_discussion (`new` is counted separately). Editors get `null` inquiry counts, 403 on pipeline/time series, and only content events in recent activity. Time series buckets are UTC months. A settings `PUT` replaces the whole group; `/public/site` has a new shape (nothing invented: empty until an Admin fills it in), and hidden navigation items are omitted. Media used by a setting cannot be deleted. Audit `action` filter accepts an exact name, a `prefix.` or a `.suffix`; export is capped at 10,000 rows (`X-Export-Truncated`). `content_version` and the rebuild hook stay with BE-9.
 
-**Recommended next steps:** install the pre-commit hooks (blocked by Windows Application Control on the dev machine); record D1–D10 decisions; snapshot Contract Freezes 2 and 3; start BE-8 (dashboard, settings, audit).
+**Recommended next steps:** install the pre-commit hooks (blocked by Windows Application Control on the dev machine); record D1–D10 decisions; snapshot Contract Freezes 2 and 3; start BE-9 (public API hardening and performance).
 
 ---
 
@@ -645,9 +645,9 @@ Size key: S ≈ days, M ≈ 1–2 weeks, L ≈ 2–3 weeks for one engineer. The
 
 **Goal:** Everything the admin dashboard needs to show and configure.
 **Work**
-- [ ] Dashboard summary, time series, pipeline and recent-activity queries (single efficient queries, indexed).
-- [ ] Settings groups with Pydantic validation (company, contact, social, SEO defaults, footer, navigation, theme); public `/public/site` projection.
-- [ ] Audit log viewer endpoint with filters and CSV export.
+- [x] Dashboard summary, time series, pipeline and recent-activity queries (single efficient queries, indexed).
+- [x] Settings groups with Pydantic validation (company, contact, social, SEO defaults, footer, navigation, theme); public `/public/site` projection.
+- [x] Audit log viewer endpoint with filters and CSV export.
 
 **Verify:** numbers match a hand-computed fixture; invalid settings rejected; settings changes appear in `/public/site`; audit export is permission-gated.
 **Unblocks:** FE-11, FE-14.

@@ -97,11 +97,3 @@ def test_not_ready_when_database_is_unreachable() -> None:
     # Connection error text must never reach the client.
     assert "secret" not in response.text
     assert "db.internal" not in response.text
-
-
-def test_public_site_route() -> None:
-    response = TestClient(app).get("/api/v1/public/site")
-    assert response.status_code == 200
-    payload = response.json()
-    assert "data" in payload
-    assert payload["data"]["name"] == "Savexa"
