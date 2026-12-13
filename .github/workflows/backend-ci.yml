@@ -47,7 +47,7 @@ jobs:
         with:
           fetch-depth: 0 # the breaking-change check reads the previous snapshot
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
           cache: pip
