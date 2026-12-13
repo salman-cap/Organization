@@ -1,0 +1,1143 @@
+{
+  "paths": {
+    "/api/v1/admin/inquiries": {
+      "get": {
+        "operationId": "list_inquiries_api_v1_admin_inquiries_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^(new|reviewed|contacted|proposal_sent|in_discussion|converted|closed)$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "assignee",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^(unassigned|[0-9a-fA-F-]{36})$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Assignee"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 100,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            }
+          },
+          {
+            "in": "query",
+            "name": "from",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "From"
+            }
+          },
+          {
+            "in": "query",
+            "name": "to",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "To"
+            }
+          },
+          {
+            "description": "1-based page number",
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "description": "1-based page number",
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Items per page",
+            "in": "query",
+            "name": "page_size",
+            "required": false,
+            "schema": {
+              "default": 12,
+              "description": "Items per page",
+              "maximum": 50,
+              "minimum": 1,
+              "title": "Page Size",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListResponse_InquirySummary_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Inquiries",
+        "tags": [
+          "admin-inquiries"
+        ]
+      }
+    },
+    "/api/v1/admin/inquiries/{inquiry_id}": {
+      "get": {
+        "operationId": "get_inquiry_api_v1_admin_inquiries__inquiry_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "inquiry_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Inquiry Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataResponse_InquiryDetail_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Inquiry",
+        "tags": [
+          "admin-inquiries"
+        ]
+      },
+      "patch": {
+        "operationId": "update_inquiry_api_v1_admin_inquiries__inquiry_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "inquiry_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Inquiry Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InquiryUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataResponse_InquiryDetail_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Update Inquiry",
+        "tags": [
+          "admin-inquiries"
+        ]
+      }
+    },
+    "/api/v1/admin/inquiries/{inquiry_id}/attachments/{attachment_id}": {
+      "get": {
+        "operationId": "download_attachment_api_v1_admin_inquiries__inquiry_id__attachments__attachment_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "inquiry_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Inquiry Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "attachment_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Attachment Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Download Attachment",
+        "tags": [
+          "admin-inquiries"
+        ]
+      }
+    },
+    "/api/v1/admin/inquiries/{inquiry_id}/notes": {
+      "post": {
+        "operationId": "add_note_api_v1_admin_inquiries__inquiry_id__notes_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "inquiry_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Inquiry Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NoteCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataResponse_InquiryDetail_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Add Note",
+        "tags": [
+          "admin-inquiries"
+        ]
+      }
+    },
+    "/api/v1/public/inquiries": {
+      "post": {
+        "operationId": "create_inquiry_api_v1_public_inquiries_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_create_inquiry_api_v1_public_inquiries_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataResponse_InquiryReceipt_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Inquiry",
+        "tags": [
+          "public-inquiries"
+        ]
+      }
+    },
+    "/api/v1/public/inquiries/form-token": {
+      "get": {
+        "operationId": "form_token_api_v1_public_inquiries_form_token_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataResponse_FormToken_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Form Token",
+        "tags": [
+          "public-inquiries"
+        ]
+      }
+    }
+  },
+  "schemas": {
+    "Body_create_inquiry_api_v1_public_inquiries_post": {
+      "allOf": [
+        {
+          "$ref": "#/components/schemas/InquiryForm"
+        }
+      ],
+      "properties": {
+        "attachment": {
+          "anyOf": [
+            {
+              "contentMediaType": "application/octet-stream",
+              "format": "binary",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Attachment"
+        }
+      },
+      "title": "Body_create_inquiry_api_v1_public_inquiries_post",
+      "type": "object"
+    },
+    "DataResponse_FormToken_": {
+      "properties": {
+        "data": {
+          "$ref": "#/components/schemas/FormToken"
+        }
+      },
+      "required": [
+        "data"
+      ],
+      "title": "DataResponse[FormToken]",
+      "type": "object"
+    },
+    "DataResponse_InquiryDetail_": {
+      "properties": {
+        "data": {
+          "$ref": "#/components/schemas/InquiryDetail"
+        }
+      },
+      "required": [
+        "data"
+      ],
+      "title": "DataResponse[InquiryDetail]",
+      "type": "object"
+    },
+    "DataResponse_InquiryReceipt_": {
+      "properties": {
+        "data": {
+          "$ref": "#/components/schemas/InquiryReceipt"
+        }
+      },
+      "required": [
+        "data"
+      ],
+      "title": "DataResponse[InquiryReceipt]",
+      "type": "object"
+    },
+    "FormToken": {
+      "properties": {
+        "form_token": {
+          "title": "Form Token",
+          "type": "string"
+        }
+      },
+      "required": [
+        "form_token"
+      ],
+      "title": "FormToken",
+      "type": "object"
+    },
+    "HTTPValidationError": {
+      "properties": {
+        "detail": {
+          "items": {
+            "$ref": "#/components/schemas/ValidationError"
+          },
+          "title": "Detail",
+          "type": "array"
+        }
+      },
+      "title": "HTTPValidationError",
+      "type": "object"
+    },
+    "InquiryAttachmentOut": {
+      "properties": {
+        "created_at": {
+          "format": "date-time",
+          "title": "Created At",
+          "type": "string"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "mime_type": {
+          "title": "Mime Type",
+          "type": "string"
+        },
+        "original_name": {
+          "title": "Original Name",
+          "type": "string"
+        },
+        "scan_status": {
+          "title": "Scan Status",
+          "type": "string"
+        },
+        "size_bytes": {
+          "title": "Size Bytes",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id",
+        "original_name",
+        "mime_type",
+        "size_bytes",
+        "scan_status",
+        "created_at"
+      ],
+      "title": "InquiryAttachmentOut",
+      "type": "object"
+    },
+    "InquiryDetail": {
+      "properties": {
+        "assigned_to": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Assigned To"
+        },
+        "attachment_count": {
+          "title": "Attachment Count",
+          "type": "integer"
+        },
+        "attachments": {
+          "items": {
+            "$ref": "#/components/schemas/InquiryAttachmentOut"
+          },
+          "title": "Attachments",
+          "type": "array"
+        },
+        "budget_range": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Budget Range"
+        },
+        "company": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Company"
+        },
+        "consent_at": {
+          "format": "date-time",
+          "title": "Consent At",
+          "type": "string"
+        },
+        "created_at": {
+          "format": "date-time",
+          "title": "Created At",
+          "type": "string"
+        },
+        "description": {
+          "title": "Description",
+          "type": "string"
+        },
+        "email": {
+          "title": "Email",
+          "type": "string"
+        },
+        "full_name": {
+          "title": "Full Name",
+          "type": "string"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "notes": {
+          "items": {
+            "$ref": "#/components/schemas/InquiryNoteOut"
+          },
+          "title": "Notes",
+          "type": "array"
+        },
+        "phone": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Phone"
+        },
+        "preferred_contact": {
+          "title": "Preferred Contact",
+          "type": "string"
+        },
+        "project_type": {
+          "title": "Project Type",
+          "type": "string"
+        },
+        "reference_code": {
+          "title": "Reference Code",
+          "type": "string"
+        },
+        "source_page": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Source Page"
+        },
+        "spam_score": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Spam Score"
+        },
+        "status": {
+          "title": "Status",
+          "type": "string"
+        },
+        "status_history": {
+          "items": {
+            "$ref": "#/components/schemas/InquiryHistoryOut"
+          },
+          "title": "Status History",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "reference_code",
+        "full_name",
+        "email",
+        "company",
+        "project_type",
+        "status",
+        "assigned_to",
+        "attachment_count",
+        "created_at",
+        "phone",
+        "budget_range",
+        "description",
+        "preferred_contact",
+        "consent_at",
+        "source_page",
+        "spam_score",
+        "notes",
+        "status_history",
+        "attachments"
+      ],
+      "title": "InquiryDetail",
+      "type": "object"
+    },
+    "InquiryForm": {
+      "description": "The public contact form. Field names are the multipart field names.\n\nUnknown fields are ignored on purpose: browsers and bots add fields, and rejecting them would\nonly tell a bot which fields matter. Every known field is validated.",
+      "properties": {
+        "budget_range": {
+          "anyOf": [
+            {
+              "maxLength": 100,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Budget Range"
+        },
+        "captcha_token": {
+          "anyOf": [
+            {
+              "maxLength": 4096,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Captcha Token"
+        },
+        "company": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Company"
+        },
+        "consent": {
+          "title": "Consent",
+          "type": "boolean"
+        },
+        "description": {
+          "maxLength": 5000,
+          "minLength": 30,
+          "title": "Description",
+          "type": "string"
+        },
+        "email": {
+          "format": "email",
+          "title": "Email",
+          "type": "string"
+        },
+        "form_token": {
+          "anyOf": [
+            {
+              "maxLength": 2048,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Form Token"
+        },
+        "full_name": {
+          "maxLength": 200,
+          "minLength": 2,
+          "title": "Full Name",
+          "type": "string"
+        },
+        "phone": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9+()\\-.\\s]{5,50}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Phone"
+        },
+        "preferred_contact": {
+          "default": "email",
+          "pattern": "^(email|phone|whatsapp)$",
+          "title": "Preferred Contact",
+          "type": "string"
+        },
+        "project_type": {
+          "pattern": "^(new_website|web_application|android_application|complete_product|bug_fixing|feature_enhancement|monthly_maintenance|other)$",
+          "title": "Project Type",
+          "type": "string"
+        },
+        "source_page": {
+          "anyOf": [
+            {
+              "maxLength": 2048,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Source Page"
+        },
+        "website": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Website"
+        }
+      },
+      "required": [
+        "full_name",
+        "email",
+        "project_type",
+        "description",
+        "consent"
+      ],
+      "title": "InquiryForm",
+      "type": "object"
+    },
+    "InquiryHistoryOut": {
+      "properties": {
+        "changed_at": {
+          "format": "date-time",
+          "title": "Changed At",
+          "type": "string"
+        },
+        "changed_by": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Changed By"
+        },
+        "changed_by_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Changed By Name"
+        },
+        "from_status": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "From Status"
+        },
+        "to_status": {
+          "title": "To Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "from_status",
+        "to_status",
+        "changed_by",
+        "changed_by_name",
+        "changed_at"
+      ],
+      "title": "InquiryHistoryOut",
+      "type": "object"
+    },
+    "InquiryNoteOut": {
+      "properties": {
+        "author_id": {
+          "title": "Author Id",
+          "type": "string"
+        },
+        "author_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Author Name"
+        },
+        "body": {
+          "title": "Body",
+          "type": "string"
+        },
+        "created_at": {
+          "format": "date-time",
+          "title": "Created At",
+          "type": "string"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "body",
+        "author_id",
+        "author_name",
+        "created_at"
+      ],
+      "title": "InquiryNoteOut",
+      "type": "object"
+    },
+    "InquiryReceipt": {
+      "properties": {
+        "reference_code": {
+          "title": "Reference Code",
+          "type": "string"
+        }
+      },
+      "required": [
+        "reference_code"
+      ],
+      "title": "InquiryReceipt",
+      "type": "object"
+    },
+    "InquirySummary": {
+      "properties": {
+        "assigned_to": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Assigned To"
+        },
+        "attachment_count": {
+          "title": "Attachment Count",
+          "type": "integer"
+        },
+        "company": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Company"
+        },
+        "created_at": {
+          "format": "date-time",
+          "title": "Created At",
+          "type": "string"
+        },
+        "email": {
+          "title": "Email",
+          "type": "string"
+        },
+        "full_name": {
+          "title": "Full Name",
+          "type": "string"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "project_type": {
+          "title": "Project Type",
+          "type": "string"
+        },
+        "reference_code": {
+          "title": "Reference Code",
+          "type": "string"
+        },
+        "status": {
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "reference_code",
+        "full_name",
+        "email",
+        "company",
+        "project_type",
+        "status",
+        "assigned_to",
+        "attachment_count",
+        "created_at"
+      ],
+      "title": "InquirySummary",
+      "type": "object"
+    },
+    "InquiryUpdate": {
+      "additionalProperties": false,
+      "properties": {
+        "assigned_to": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Assigned To"
+        },
+        "status": {
+          "anyOf": [
+            {
+              "pattern": "^(new|reviewed|contacted|proposal_sent|in_discussion|converted|closed)$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Status"
+        }
+      },
+      "title": "InquiryUpdate",
+      "type": "object"
+    },
+    "ListResponse_InquirySummary_": {
+      "properties": {
+        "data": {
+          "items": {
+            "$ref": "#/components/schemas/InquirySummary"
+          },
+          "title": "Data",
+          "type": "array"
+        },
+        "meta": {
+          "$ref": "#/components/schemas/PageMeta"
+        }
+      },
+      "required": [
+        "data",
+        "meta"
+      ],
+      "title": "ListResponse[InquirySummary]",
+      "type": "object"
+    },
+    "NoteCreate": {
+      "additionalProperties": false,
+      "properties": {
+        "body": {
+          "maxLength": 5000,
+          "minLength": 1,
+          "title": "Body",
+          "type": "string"
+        }
+      },
+      "required": [
+        "body"
+      ],
+      "title": "NoteCreate",
+      "type": "object"
+    },
+    "PageMeta": {
+      "properties": {
+        "page": {
+          "title": "Page",
+          "type": "integer"
+        },
+        "page_size": {
+          "title": "Page Size",
+          "type": "integer"
+        },
+        "total": {
+          "title": "Total",
+          "type": "integer"
+        },
+        "total_pages": {
+          "title": "Total Pages",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "page",
+        "page_size",
+        "total",
+        "total_pages"
+      ],
+      "title": "PageMeta",
+      "type": "object"
+    },
+    "ValidationError": {
+      "properties": {
+        "ctx": {
+          "title": "Context",
+          "type": "object"
+        },
+        "input": {
+          "title": "Input"
+        },
+        "loc": {
+          "items": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              }
+            ]
+          },
+          "title": "Location",
+          "type": "array"
+        },
+        "msg": {
+          "title": "Message",
+          "type": "string"
+        },
+        "type": {
+          "title": "Error Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "loc",
+        "msg",
+        "type"
+      ],
+      "title": "ValidationError",
+      "type": "object"
+    }
+  }
+}

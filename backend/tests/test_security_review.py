@@ -15,6 +15,8 @@ from app.models import AuditLog
 from app.schemas.settings import FooterLink
 from tests.helpers import csrf_headers, login
 
+MISSING = "00000000-0000-0000-0000-000000000001"
+
 
 def test_failed_logins_are_audited_without_changing_the_response(
     client: TestClient, session_factory: sessionmaker[Session]
@@ -68,3 +70,59 @@ def test_sanitiser_rejects_disguised_external_links(href: str) -> None:
 def test_settings_links_reject_disguised_external_links(href: str) -> None:
     with pytest.raises(ValueError):
         FooterLink(label="x", href=href)
+
+
+def test_request_models_reject_unknown_fields(client: TestClient) -> None:
+    """Plan §6 asks for strict input models; the public form is the one documented exception."""
+    bad = {"email": "admin@savexa.com", "password": "TestPass123!", "is_admin": True}
+    response = client.post("/api/v1/auth/login", json=bad)
+    assert response.status_code == 422
+    assert any(d["field"].endswith("is_admin") for d in response.json()["error"]["details"])
+    assert login(client, "admin@savexa.com", "TestPass123!").status_code == 200
+    headers = csrf_headers(client)
+    for method, url, body in [
+        (
+            "POST",
+            "/api/v1/admin/users",
+            {"email": "x@y.co", "full_name": "X", "role": "editor", "x": 1},
+        ),
+        ("PATCH", f"/api/v1/admin/inquiries/{MISSING}", {"status": "new", "x": 1}),
+        ("POST", f"/api/v1/admin/inquiries/{MISSING}/notes", {"body": "n", "x": 1}),
+        ("PATCH", f"/api/v1/admin/media/{MISSING}", {"alt_text": "a", "x": 1}),
+    ]:
+        assert client.request(method, url, json=body, headers=headers).status_code == 422, url
+
+
+def test_account_flagged_to_change_password_is_locked_out_of_the_admin_api(
+    client: TestClient, session_factory: sessionmaker[Session]
+) -> None:
+    from app.models import User
+
+    with session_factory() as session:
+        user = session.scalars(select(User).where(User.email == "admin@savexa.com")).one()
+        user.must_change_password = True
+        session.commit()
+    assert login(client, "admin@savexa.com", "TestPass123!").status_code == 200
+    headers = csrf_headers(client)
+
+    blocked = client.get("/api/v1/admin/services", headers=headers)
+    assert blocked.status_code == 403
+    assert blocked.json()["error"]["code"] == "password_change_required"
+    # The account can still learn why, and fix it.
+    me = client.get("/api/v1/auth/me", headers=headers)
+    assert me.status_code == 200 and me.json()["data"]["user"]["must_change_password"] is True
+    weak = client.post(
+        "/api/v1/auth/change-password",
+        json={"current_password": "TestPass123!", "new_password": "short"},
+        headers=headers,
+    )
+    assert weak.status_code == 422
+    changed = client.post(
+        "/api/v1/auth/change-password",
+        json={"current_password": "TestPass123!", "new_password": "A-much-longer-password-1"},
+        headers=headers,
+    )
+    assert changed.status_code == 200, changed.text
+    client.cookies.clear()
+    assert login(client, "admin@savexa.com", "A-much-longer-password-1").status_code == 200
+    assert client.get("/api/v1/admin/services", headers=csrf_headers(client)).status_code == 200

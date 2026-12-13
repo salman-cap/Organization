@@ -2,12 +2,12 @@
 
 **Scope:** Central FastAPI + PostgreSQL backend serving two independent React apps (public website, admin application).
 **Status:** In progress — BE-1 to BE-10 complete, except the cross-app E2E item (the frontend apps do not exist yet). BE-0 sign-off was not formally recorded (see below).
-**Last status review:** 2026-12-11
+**Last status review:** 2026-12-13
 **Companion documents:** `SAVEXA-frontend-plan.md`, `savexa-ui-screens.html`.
 
 ---
 
-## Implementation status (as of 2026-12-11)
+## Implementation status (as of 2026-12-13)
 
 | Phase | Status | Summary |
 |---|---|---|
@@ -21,9 +21,9 @@
 | BE-7 Inquiries & lead capture | 🟢 Done | `GET /public/inquiries/form-token` + `POST /public/inquiries` (multipart): field-level validation, consent, honeypot, signed-form-token timing check, optional captcha adapter, link-count spam score, one generic `submission_rejected` for every bot signal, per-IP burst limit + DB-backed per-IP/per-email hourly limits (429 + `Retry-After`), duplicate detection, hashed IP, reference code `SX-<year>-XXXXXX`, PDF/JPEG/PNG/WebP attachment in private storage. Admin list/detail/PATCH (status, assignee)/notes/attachment download with history + audit rows; optional notification email; `scripts/purge_inquiries.py` (dry run by default). |
 | BE-8 Dashboard, settings, audit | 🟢 Done | `/admin/dashboard/summary`, `/inquiries-timeseries`, `/pipeline`, `/recent-activity`; `GET/PUT /admin/settings/{key}` with a validated model per group; `/public/site` projects the stored settings (ETag); `/admin/audit-logs` with filters and CSV export (audited, formula-injection safe). |
 | BE-9 Public hardening & performance | 🟡 Done, one caveat | ETag/304 on all public reads, gzip, per-IP read limit, security headers on every response, refusal to start in production with unsafe settings, `content_version` + optional rebuild webhook, `scripts/load_check.py`. Paginated lists meet p95 < 200 ms on 1,200 rows; unpaginated `/public/ongoing` does not when over 1,000 items qualify. |
-| BE-10 Quality gate & handover | 🟡 Done, E2E pending | 93.7% coverage (services and repositories ≥ 88%, CI gate 85%), security pass with three fixes, `pip-audit` clean, full OpenAPI snapshot + breaking-change check in CI, Dependabot, architecture/API/setup docs and an implementation report in `backend/docs/`. |
+| BE-10 Quality gate & handover | 🟡 Done, E2E pending | 93.9% coverage (services and repositories ≥ 88%, CI gate 85%), typed responses on every JSON endpoint, Contract Freezes 1–3, captcha adapters, forced-password-change fix, security pass with three fixes, `pip-audit` clean, full OpenAPI snapshot + breaking-change check in CI, Dependabot, architecture/API/setup docs and an implementation report in `backend/docs/`. |
 
-**Test status:** 333 tests pass against PostgreSQL 16 (`TEST_DATABASE_URL` → the Compose `savexa_test` database), including migration round trip, drift check, audit trigger, `citext`, and content/inquiry constraint tests. Without `TEST_DATABASE_URL` the suite falls back to SQLite (253 pass, 80 PostgreSQL-only skipped).
+**Test status:** 347 tests pass against PostgreSQL 16 (`TEST_DATABASE_URL` → the Compose `savexa_test` database), including migration round trip, drift check, audit trigger, `citext`, and content/inquiry constraint tests. Without `TEST_DATABASE_URL` the suite falls back to SQLite (267 pass, 80 PostgreSQL-only skipped; counts approximate).
 
 ### Known deviations from this plan
 
@@ -43,17 +43,19 @@
 
 - BE-6 notes: `public_scope()` now compares against the application clock (a bound `datetime.now(UTC)`), not SQL `now()`, because `now()` is frozen at transaction start on PostgreSQL and hid just-published items inside one transaction. Testimonials cannot be published until approved with a recorded consent note, and editing an approved testimonial's wording voids the approval. A public update is hidden automatically whenever its linked project/product is not public. New permissions `testimonial:submit` and `testimonial:edit_published` were added to the seed (re-run the seed on existing databases).
 - Contract Freeze 1 was refreshed once, additively, for `PUT/GET /admin/projects/{id}/milestones` (served from the BE-6 milestone feature).
-- Contract Freeze 2 (products, updates, blog, testimonials, team, ongoing, feeds) is **not yet snapshotted**; do that after review with `python -m scripts.export_openapi --contract` extended to a second snapshot, before FE-7/FE-13 start.
+- Contract Freezes 1–3 are snapshotted (`backend/docs/openapi-contract-{1,2,3}.json`, enforced by tests); regenerate all three with `python -m scripts.export_openapi --contract`.
 
 - BE-7 notes: bot signals (honeypot, bad/too-fast/stale form token, captcha, spam score ≥ 60) all return the identical 400 `submission_rejected`; only rate limits reveal themselves (429). The in-process burst limiter is per worker (decision D6: no Redis), so the DB-backed hourly limits are the real cap across workers. Duplicate = same lower(email) + identical description within 24 h → 201 with the original reference, no new row, no email. Attachments are re-encoded (images) or stored as-is (PDF, `%PDF-` magic), max 5 MB, `scan_status='skipped'` (no antivirus yet; an `infected` flag blocks download). Only a keyed HMAC of the IP is stored. Assigning needs `inquiry:assign` in addition to the route's `inquiry:write`. No captcha provider is wired (`CAPTCHA_PROVIDER=none`); add a `CaptchaVerifier`. Retention is off until a policy is agreed (`INQUIRY_RETENTION_DAYS`, `python -m scripts.purge_inquiries [--execute]`).
-- Contract Freeze 3 (inquiries) is not yet snapshotted, nor is Freeze 2.
 - BE-8 notes: dashboard "active" = `in_progress`; "pending inquiries" = reviewed, contacted, proposal_sent, in_discussion (`new` is counted separately). Editors get `null` inquiry counts, 403 on pipeline/time series, and only content events in recent activity. Time series buckets are UTC months. A settings `PUT` replaces the whole group; `/public/site` has a new shape (nothing invented: empty until an Admin fills it in), and hidden navigation items are omitted. Media used by a setting cannot be deleted. Audit `action` filter accepts an exact name, a `prefix.` or a `.suffix`; export is capped at 10,000 rows (`X-Export-Truncated`). `content_version` and the rebuild hook stay with BE-9.
 
 - BE-9 notes: load check (1,200 rows per content type, local PostgreSQL, 2026-12-11): every list SQL statement ran in about 10 ms or less under `EXPLAIN ANALYZE`, so no indexes were added; paginated lists p95 about 20–110 ms. `/public/ongoing` took about 390 ms with ~1,100 ongoing items and `/public/seo/urls` and `/public/services` (also unpaginated) 140–260 ms between runs; realistic volumes are far smaller, and paginating them would change the API contract. Production mode (`ENVIRONMENT=production`) requires a strong JWT secret, a non-default database password and https origins/URLs, and disables docs and OpenAPI. Behind a proxy, set uvicorn `--forwarded-allow-ips` or all visitors share one rate-limit bucket; an SSR server needs `RATE_LIMIT_EXEMPT_IPS`. Rate limits are per process (D6). `content_version` over-announces by design (e.g. draft child rows).
 
 - BE-10 notes: see `backend/docs/implementation-report.md`. Fixed during the security pass: failed logins now audited (`auth.login_failed`), a request body size limit (`MAX_REQUEST_BODY_BYTES`), and `/\host`-style links rejected by the sanitiser and settings. The HTML sanitiser is our own allow-list parser, not `nh3`. The earlier "stalled test" runs were the laptop entering Modern Standby, not a code fault. Most operations have no typed response model (161 of 181), so the OpenAPI snapshot and breaking-change check cannot see response-field changes on them. Cross-app E2E (FE-15) is not possible until the frontends exist.
 
-**Recommended next steps:** install the pre-commit hooks (blocked by Windows Application Control on the dev machine); record D1–D10 decisions; snapshot Contract Freezes 2 and 3; add typed response models; start FE-1 (frontend foundation); watch the first CI run.
+- BE-10 follow-up (2026-12-13): response models were added to the admin, auth, inquiry, dashboard, settings and health routes (`app/schemas/responses.py`), so every JSON endpoint now documents its response; only the CSV export, attachment download and RSS feed are bare, correctly, and the draft-preview route returns a union of the public detail models. Nine request models now reject unknown fields (the public inquiry form deliberately ignores them). Turnstile and hCaptcha adapters (D9) were built. A real gap was found and fixed in the auth review: `must_change_password` is now enforced server-side (`docs/auth-review.md`). **`ruff` became blocked by Windows Application Control during this work**, so lint was checked by a small script (line length, import order, unused imports) and `mypy --strict`, not by ruff itself; run `ruff check .` and `ruff format --check .` once on an unblocked machine or in CI.
+- Deviations from the endpoint tables, recorded rather than fixed: team members, technologies, categories and tags have no draft state, so they have no submit/publish/preview-token routes; testimonials have no preview-token route (no standalone page); extra routes were added (`reject`, `request-password-reset`, milestones, features, `/admin/tags` for the plan's `tags`); `blog_post:*` permissions instead of `blog:*`; our own HTML sanitiser instead of `nh3` (ADR 0004); no S3 backend or ClamAV scanning; documentation lives in `backend/docs/`, not a top-level `docs/`.
+
+**Recommended next steps:** install the pre-commit hooks (blocked by Windows Application Control on the dev machine); record D1–D10 decisions; accept or change the ADRs and agree the conventions (BE-0); start FE-1 (frontend foundation); watch the first CI run.
 
 ---
 
@@ -535,8 +537,8 @@ Size key: S ≈ days, M ≈ 1–2 weeks, L ≈ 2–3 weeks for one engineer. The
 
 - [ ] Confirm D1–D10 and answer the business inputs list.
 - [ ] Review and adjust this document, the ER diagram and endpoint list.
-- [ ] Create `docs/` skeleton and the ADR folder; record accepted decisions as ADRs.
-- [ ] Agree naming conventions, branch strategy, commit/PR conventions.
+- [x] Create `docs/` skeleton and the ADR folder; record accepted decisions as ADRs. — *`backend/docs/adr/` holds ADRs 0001–0010 for D1–D10, all marked **Proposed**: they record what was built and none is accepted until the owner says so.*
+- [ ] Agree naming conventions, branch strategy, commit/PR conventions. — *Proposed in `CONTRIBUTING.md` (matches current practice); awaiting agreement.*
 
 **Deliverable:** Signed-off architecture pack. **Exit:** No open decision that blocks BE-1.
 
@@ -632,7 +634,7 @@ Size key: S ≈ days, M ≈ 1–2 weeks, L ≈ 2–3 weeks for one engineer. The
 - [x] Rich-text sanitiser applied to all `html` fields. — *Done in BE-5 (`app/core/html_sanitizer.py`) and applied to every BE-6 html field.*
 
 **Verify:** a public update linked to a private project cannot be published (409) and, if the project later becomes private, disappears from public output; unapproved testimonial never public; RSS validates.
-**Exit (Contract Freeze 2).** *(Endpoints are built; the OpenAPI snapshot is still to be taken.)* **Unblocks:** FE-7, FE-13.
+**Exit (Contract Freeze 2).** *Snapshotted in `backend/docs/openapi-contract-2.json` and enforced by `tests/test_openapi_contract.py`.* **Unblocks:** FE-7, FE-13.
 
 ### BE-7 — Inquiries and lead capture (M)
 
@@ -644,7 +646,7 @@ Size key: S ≈ days, M ≈ 1–2 weeks, L ≈ 2–3 weeks for one engineer. The
 - [x] Retention/purge command (configurable, default off until policy agreed).
 
 **Verify:** valid submission persisted; invalid payloads return field-level errors; flood from one IP → 429; bot-like submissions rejected without revealing why; status changes write history and audit rows; Editor receives 403.
-**Exit (Contract Freeze 3).** **Unblocks:** FE-8, FE-14.
+**Exit (Contract Freeze 3).** *Snapshotted in `backend/docs/openapi-contract-3.json`, enforced by the same test.* **Unblocks:** FE-8, FE-14.
 
 ### BE-8 — Admin operations: dashboard, settings, audit (M)
 
@@ -716,11 +718,11 @@ Nothing is reported as working unless the relevant tests were run and passed.
 
 ## 12. Definition of done (backend)
 
-- [ ] All tables, constraints, indexes and migrations in place; round-trip verified.
-- [ ] Public and admin APIs implemented, documented in OpenAPI, and covered by tests.
-- [ ] Admin routes reject anonymous and under-privileged users, proven by the generated matrix test.
-- [ ] Public endpoints expose only published + public data, proven by the leak-canary test.
-- [ ] Inquiries stored in PostgreSQL with validation, rate limiting and spam protection.
-- [ ] Media uploads validated and stored through the storage abstraction.
-- [ ] Docker Compose brings up db, migrate, backend (and pgadmin) cleanly.
-- [ ] Documentation complete; no TODO placeholders for core features.
+- [x] All tables, constraints, indexes and migrations in place; round-trip verified.
+- [x] Public and admin APIs implemented, documented in OpenAPI, and covered by tests.
+- [x] Admin routes reject anonymous and under-privileged users, proven by the generated matrix test.
+- [x] Public endpoints expose only published + public data, proven by the leak-canary test.
+- [x] Inquiries stored in PostgreSQL with validation, rate limiting and spam protection.
+- [x] Media uploads validated and stored through the storage abstraction.
+- [x] Docker Compose brings up db, migrate, backend (and pgadmin) cleanly. — *pgAdmin verified 2026-12-13: with `PGADMIN_DEFAULT_EMAIL`/`_PASSWORD` set it answers on :5050; without them it restarts in a loop (pgAdmin requires a login), as the README says.*
+- [x] Documentation complete; no TODO placeholders for core features. — *Docs are in `backend/docs/`; no `TODO`/`FIXME` in `app/` or `scripts/`.*

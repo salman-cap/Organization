@@ -57,7 +57,9 @@ class Settings(BaseSettings):
     inquiry_notification_email: str | None = None
     # None = keep inquiries forever. Retention policy is still to be agreed (plan §6).
     inquiry_retention_days: int | None = Field(default=None, ge=1)
-    captcha_provider: str = Field(default="none", pattern=r"^(none)$")
+    captcha_provider: str = Field(default="none", pattern=r"^(none|turnstile|hcaptcha)$")
+    captcha_secret_key: SecretStr | None = None
+    captcha_site_key: str | None = None  # public; the frontend renders the widget with it
     # Largest body accepted outside the two upload routes (which use their own caps).
     max_request_body_bytes: int = Field(default=1024 * 1024, ge=1)
     # Public API hardening (plan BE-9). 0 disables the read limit.

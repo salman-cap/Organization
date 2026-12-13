@@ -16,6 +16,7 @@ from app.api.deps import get_db, require_permission
 from app.core.constants import INQUIRY_STATUSES
 from app.core.errors import NotFoundError
 from app.models.auth import User
+from app.schemas import responses as out
 from app.schemas.inquiries import InquiryUpdate, NoteCreate
 from app.services import inquiry_service
 from app.services.auth_service import permission_keys
@@ -29,7 +30,11 @@ _ASSIGNEE = r"^(unassigned|[0-9a-fA-F-]{36})$"
 _CHUNK = 64 * 1024
 
 
-@router.get("", dependencies=[Depends(require_permission("inquiry:read"))])
+@router.get(
+    "",
+    dependencies=[Depends(require_permission("inquiry:read"))],
+    response_model=out.page(out.InquirySummary),
+)
 def list_inquiries(
     pagination: Pagination,
     status_: Annotated[str | None, Query(alias="status", pattern=_STATUS)] = None,
@@ -52,7 +57,11 @@ def list_inquiries(
     return paginated(items, total, pagination)
 
 
-@router.get("/{inquiry_id}", dependencies=[Depends(require_permission("inquiry:read"))])
+@router.get(
+    "/{inquiry_id}",
+    dependencies=[Depends(require_permission("inquiry:read"))],
+    response_model=out.one(out.InquiryDetail),
+)
 def get_inquiry(
     inquiry_id: UUID,
     session: Session = Depends(get_db),  # noqa: B008
@@ -60,7 +69,7 @@ def get_inquiry(
     return {"data": inquiry_service.inquiry_detail(session, inquiry_id)}
 
 
-@router.patch("/{inquiry_id}")
+@router.patch("/{inquiry_id}", response_model=out.one(out.InquiryDetail))
 def update_inquiry(
     inquiry_id: UUID,
     payload: InquiryUpdate,
@@ -82,7 +91,11 @@ def update_inquiry(
     }
 
 
-@router.post("/{inquiry_id}/notes", status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/{inquiry_id}/notes",
+    status_code=status.HTTP_201_CREATED,
+    response_model=out.one(out.InquiryDetail),
+)
 def add_note(
     inquiry_id: UUID,
     payload: NoteCreate,

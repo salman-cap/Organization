@@ -19,6 +19,7 @@ from app.core.constants import (
 from app.models import BlogPost, Product, Testimonial, Update
 from app.models import User as UserModel
 from app.schemas import content as schemas
+from app.schemas import responses as out
 from app.services import (
     blog_service,
     milestone_service,
@@ -48,7 +49,7 @@ def dump(payload: Any) -> dict[str, Any]:
 products = APIRouter(prefix="/admin/products", tags=["admin-products"])
 
 
-@products.get("", dependencies=[_perm("product:read")])
+@products.get("", dependencies=[_perm("product:read")], response_model=out.page(out.ProductAdmin))
 def list_products(
     pagination: Pagination,
     session: Db,
@@ -71,7 +72,7 @@ def list_products(
     return paginated(items, total, pagination)
 
 
-@products.post("", status_code=status.HTTP_201_CREATED)
+@products.post("", status_code=status.HTTP_201_CREATED, response_model=out.one(out.ProductAdmin))
 def create_product(
     payload: schemas.ProductCreate,
     request: Request,
@@ -82,12 +83,14 @@ def create_product(
     return {"data": data}
 
 
-@products.get("/{item_id}", dependencies=[_perm("product:read")])
+@products.get(
+    "/{item_id}", dependencies=[_perm("product:read")], response_model=out.one(out.ProductAdmin)
+)
 def get_product(item_id: UUID, session: Db) -> dict[str, Any]:
     return {"data": product_service.crud.get_admin(session, item_id)}
 
 
-@products.patch("/{item_id}")
+@products.patch("/{item_id}", response_model=out.one(out.ProductAdmin))
 def update_product(
     item_id: UUID,
     payload: schemas.ProductPatch,
@@ -101,7 +104,7 @@ def update_product(
     return {"data": data}
 
 
-@products.put("/{item_id}/features")
+@products.put("/{item_id}/features", response_model=out.one(out.ProductAdmin))
 def put_product_features(
     item_id: UUID,
     payload: schemas.ProductFeaturesPut,
@@ -111,7 +114,7 @@ def put_product_features(
     return {"data": product_service.replace_features(session, item_id, payload.items, actor=actor)}
 
 
-@products.put("/{item_id}/media")
+@products.put("/{item_id}/media", response_model=out.one(out.ProductAdmin))
 def put_product_media(
     item_id: UUID,
     payload: schemas.ProductMediaPut,
@@ -121,7 +124,7 @@ def put_product_media(
     return {"data": product_service.replace_media(session, item_id, payload.items, actor=actor)}
 
 
-@products.put("/{item_id}/technologies")
+@products.put("/{item_id}/technologies", response_model=out.one(out.ProductAdmin))
 def put_product_technologies(
     item_id: UUID,
     payload: schemas.TechnologyIdsPut,
@@ -135,12 +138,16 @@ def put_product_technologies(
     }
 
 
-@products.get("/{item_id}/milestones", dependencies=[_perm("product:read")])
+@products.get(
+    "/{item_id}/milestones",
+    dependencies=[_perm("product:read")],
+    response_model=out.many(out.MilestoneOut),
+)
 def get_product_milestones(item_id: UUID, session: Db) -> dict[str, Any]:
     return {"data": milestone_service.list_milestones(session, "product", item_id)}
 
 
-@products.put("/{item_id}/milestones")
+@products.put("/{item_id}/milestones", response_model=out.many(out.MilestoneOut))
 def put_product_milestones(
     item_id: UUID,
     payload: schemas.MilestonesPut,
@@ -165,6 +172,7 @@ add_workflow_routes(
     products,
     model=Product,
     entity_type="product",
+    item_model=out.ProductAdmin,
     permission="product",
     resource_key="products",
     label="Product",
@@ -177,12 +185,16 @@ add_workflow_routes(
 project_milestones = APIRouter(prefix="/admin/projects", tags=["admin-projects"])
 
 
-@project_milestones.get("/{item_id}/milestones", dependencies=[_perm("project:read")])
+@project_milestones.get(
+    "/{item_id}/milestones",
+    dependencies=[_perm("project:read")],
+    response_model=out.many(out.MilestoneOut),
+)
 def get_project_milestones(item_id: UUID, session: Db) -> dict[str, Any]:
     return {"data": milestone_service.list_milestones(session, "project", item_id)}
 
 
-@project_milestones.put("/{item_id}/milestones")
+@project_milestones.put("/{item_id}/milestones", response_model=out.many(out.MilestoneOut))
 def put_project_milestones(
     item_id: UUID,
     payload: schemas.MilestonesPut,
@@ -201,7 +213,7 @@ def put_project_milestones(
 updates = APIRouter(prefix="/admin/updates", tags=["admin-updates"])
 
 
-@updates.get("", dependencies=[_perm("update:read")])
+@updates.get("", dependencies=[_perm("update:read")], response_model=out.page(out.UpdateAdmin))
 def list_updates(
     pagination: Pagination,
     session: Db,
@@ -224,7 +236,7 @@ def list_updates(
     return paginated(items, total, pagination)
 
 
-@updates.post("", status_code=status.HTTP_201_CREATED)
+@updates.post("", status_code=status.HTTP_201_CREATED, response_model=out.one(out.UpdateAdmin))
 def create_update(
     payload: schemas.UpdateCreate,
     request: Request,
@@ -236,12 +248,14 @@ def create_update(
     }
 
 
-@updates.get("/{item_id}", dependencies=[_perm("update:read")])
+@updates.get(
+    "/{item_id}", dependencies=[_perm("update:read")], response_model=out.one(out.UpdateAdmin)
+)
 def get_update(item_id: UUID, session: Db) -> dict[str, Any]:
     return {"data": update_service.crud.get_admin(session, item_id)}
 
 
-@updates.patch("/{item_id}")
+@updates.patch("/{item_id}", response_model=out.one(out.UpdateAdmin))
 def patch_update(
     item_id: UUID,
     payload: schemas.UpdatePatch,
@@ -257,6 +271,7 @@ add_workflow_routes(
     updates,
     model=Update,
     entity_type="update",
+    item_model=out.UpdateAdmin,
     permission="update",
     resource_key="updates",
     label="Update",
@@ -271,7 +286,7 @@ add_workflow_routes(
 posts = APIRouter(prefix="/admin/blog/posts", tags=["admin-blog"])
 
 
-@posts.get("", dependencies=[_perm("blog_post:read")])
+@posts.get("", dependencies=[_perm("blog_post:read")], response_model=out.page(out.BlogPostAdmin))
 def list_posts(
     pagination: Pagination,
     session: Db,
@@ -292,7 +307,7 @@ def list_posts(
     return paginated(items, total, pagination)
 
 
-@posts.post("", status_code=status.HTTP_201_CREATED)
+@posts.post("", status_code=status.HTTP_201_CREATED, response_model=out.one(out.BlogPostAdmin))
 def create_post(
     payload: schemas.BlogPostCreate,
     request: Request,
@@ -302,12 +317,14 @@ def create_post(
     return {"data": blog_service.create(session, dump(payload), actor=actor, request=request)}
 
 
-@posts.get("/{item_id}", dependencies=[_perm("blog_post:read")])
+@posts.get(
+    "/{item_id}", dependencies=[_perm("blog_post:read")], response_model=out.one(out.BlogPostAdmin)
+)
 def get_post(item_id: UUID, session: Db) -> dict[str, Any]:
     return {"data": blog_service.crud.get_admin(session, item_id)}
 
 
-@posts.patch("/{item_id}")
+@posts.patch("/{item_id}", response_model=out.one(out.BlogPostAdmin))
 def patch_post(
     item_id: UUID,
     payload: schemas.BlogPostPatch,
@@ -319,7 +336,7 @@ def patch_post(
     return {"data": data}
 
 
-@posts.put("/{item_id}/tags")
+@posts.put("/{item_id}/tags", response_model=out.one(out.BlogPostAdmin))
 def put_post_tags(
     item_id: UUID,
     payload: schemas.TagIdsPut,
@@ -333,6 +350,7 @@ add_workflow_routes(
     posts,
     model=BlogPost,
     entity_type="blog_post",
+    item_model=out.BlogPostAdmin,
     permission="blog_post",
     resource_key="blog-posts",
     label="Blog post",
@@ -342,17 +360,27 @@ add_workflow_routes(
 )
 
 
-def _named_routes(prefix: str, kind: str, tag: str) -> APIRouter:
+def _named_routes(prefix: str, kind: str, tag: str, model: Any) -> APIRouter:
     router = APIRouter(prefix=prefix, tags=[tag])
 
-    @router.get("", dependencies=[_perm("taxonomy:read")], name=f"list_{kind}")
+    @router.get(
+        "",
+        dependencies=[_perm("taxonomy:read")],
+        name=f"list_{kind}",
+        response_model=out.page(model),
+    )
     def list_items(pagination: Pagination, session: Db, q: Search = None) -> dict[str, Any]:
         items, total = taxonomy_service.list_named(
             session, kind, q, pagination.offset, pagination.limit
         )
         return paginated(items, total, pagination)
 
-    @router.post("", status_code=status.HTTP_201_CREATED, name=f"create_{kind}")
+    @router.post(
+        "",
+        status_code=status.HTTP_201_CREATED,
+        name=f"create_{kind}",
+        response_model=out.one(model),
+    )
     def create_item(
         payload: schemas.NamedCreate,
         request: Request,
@@ -361,11 +389,16 @@ def _named_routes(prefix: str, kind: str, tag: str) -> APIRouter:
     ) -> dict[str, Any]:
         return {"data": taxonomy_service.create_named(session, kind, dump(payload), actor, request)}
 
-    @router.get("/{item_id}", dependencies=[_perm("taxonomy:read")], name=f"get_{kind}")
+    @router.get(
+        "/{item_id}",
+        dependencies=[_perm("taxonomy:read")],
+        name=f"get_{kind}",
+        response_model=out.one(model),
+    )
     def get_item(item_id: UUID, session: Db) -> dict[str, Any]:
         return {"data": taxonomy_service.get_named(session, kind, item_id)}
 
-    @router.patch("/{item_id}", name=f"update_{kind}")
+    @router.patch("/{item_id}", name=f"update_{kind}", response_model=out.one(model))
     def update_item(
         item_id: UUID,
         payload: schemas.NamedPatch,
@@ -389,15 +422,19 @@ def _named_routes(prefix: str, kind: str, tag: str) -> APIRouter:
     return router
 
 
-blog_categories = _named_routes("/admin/blog/categories", "category", "admin-blog-categories")
-tags = _named_routes("/admin/tags", "tag", "admin-tags")
+blog_categories = _named_routes(
+    "/admin/blog/categories", "category", "admin-blog-categories", out.BlogCategoryAdmin
+)
+tags = _named_routes("/admin/tags", "tag", "admin-tags", out.TagAdmin)
 
 # ---- testimonials ----------------------------------------------------------------------------
 
 testimonials = APIRouter(prefix="/admin/testimonials", tags=["admin-testimonials"])
 
 
-@testimonials.get("", dependencies=[_perm("testimonial:read")])
+@testimonials.get(
+    "", dependencies=[_perm("testimonial:read")], response_model=out.page(out.TestimonialAdmin)
+)
 def list_testimonials(
     pagination: Pagination,
     session: Db,
@@ -416,7 +453,9 @@ def list_testimonials(
     return paginated(items, total, pagination)
 
 
-@testimonials.post("", status_code=status.HTTP_201_CREATED)
+@testimonials.post(
+    "", status_code=status.HTTP_201_CREATED, response_model=out.one(out.TestimonialAdmin)
+)
 def create_testimonial(
     payload: schemas.TestimonialCreate,
     request: Request,
@@ -427,12 +466,16 @@ def create_testimonial(
     return {"data": data}
 
 
-@testimonials.get("/{item_id}", dependencies=[_perm("testimonial:read")])
+@testimonials.get(
+    "/{item_id}",
+    dependencies=[_perm("testimonial:read")],
+    response_model=out.one(out.TestimonialAdmin),
+)
 def get_testimonial(item_id: UUID, session: Db) -> dict[str, Any]:
     return {"data": people_service.testimonials.get_admin(session, item_id)}
 
 
-@testimonials.patch("/{item_id}")
+@testimonials.patch("/{item_id}", response_model=out.one(out.TestimonialAdmin))
 def patch_testimonial(
     item_id: UUID,
     payload: schemas.TestimonialPatch,
@@ -446,7 +489,7 @@ def patch_testimonial(
     return {"data": data}
 
 
-@testimonials.post("/{item_id}/approve")
+@testimonials.post("/{item_id}/approve", response_model=out.one(out.TestimonialAdmin))
 def approve_testimonial(
     item_id: UUID,
     payload: schemas.ApproveRequest,
@@ -460,7 +503,7 @@ def approve_testimonial(
     return {"data": data}
 
 
-@testimonials.post("/{item_id}/unapprove")
+@testimonials.post("/{item_id}/unapprove", response_model=out.one(out.TestimonialAdmin))
 def unapprove_testimonial(
     item_id: UUID,
     request: Request,
@@ -474,6 +517,7 @@ add_workflow_routes(
     testimonials,
     model=Testimonial,
     entity_type="testimonial",
+    item_model=out.TestimonialAdmin,
     permission="testimonial",
     resource_key="testimonials",
     label="Testimonial",
@@ -489,7 +533,7 @@ add_workflow_routes(
 team = APIRouter(prefix="/admin/team", tags=["admin-team"])
 
 
-@team.get("", dependencies=[_perm("team:read")])
+@team.get("", dependencies=[_perm("team:read")], response_model=out.page(out.TeamMemberAdmin))
 def list_team(pagination: Pagination, session: Db, q: Search = None) -> dict[str, Any]:
     items, total = people_service.list_team(
         session, q=q, offset=pagination.offset, limit=pagination.limit
@@ -497,7 +541,7 @@ def list_team(pagination: Pagination, session: Db, q: Search = None) -> dict[str
     return paginated(items, total, pagination)
 
 
-@team.post("", status_code=status.HTTP_201_CREATED)
+@team.post("", status_code=status.HTTP_201_CREATED, response_model=out.one(out.TeamMemberAdmin))
 def create_member(
     payload: schemas.TeamCreate,
     request: Request,
@@ -509,12 +553,14 @@ def create_member(
     }
 
 
-@team.get("/{item_id}", dependencies=[_perm("team:read")])
+@team.get(
+    "/{item_id}", dependencies=[_perm("team:read")], response_model=out.one(out.TeamMemberAdmin)
+)
 def get_member(item_id: UUID, session: Db) -> dict[str, Any]:
     return {"data": people_service.team.get_admin(session, item_id)}
 
 
-@team.patch("/{item_id}")
+@team.patch("/{item_id}", response_model=out.one(out.TeamMemberAdmin))
 def patch_member(
     item_id: UUID,
     payload: schemas.TeamPatch,

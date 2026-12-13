@@ -16,6 +16,7 @@ from sqlalchemy.orm import Session
 
 from app.api.deps import get_db, require_permission
 from app.models import User
+from app.schemas import responses as out
 from app.schemas.content import PublishRequest
 from app.services.content_common import get_or_404
 from app.services.preview import PREVIEW_TTL, create_preview_token
@@ -30,6 +31,7 @@ def add_workflow_routes(
     permission: str,
     resource_key: str,
     label: str,
+    item_model: Any,
     admin_get: Callable[[Session, UUID], dict[str, Any]],
     delete_fn: Callable[..., None],
     completeness: Callable[[Any], list[str]],
@@ -58,7 +60,11 @@ def add_workflow_routes(
 
         endpoint.__name__ = f"{entity_type}_{action}"
         router.add_api_route(
-            f"/{{item_id}}/{action}", endpoint, methods=["POST"], name=endpoint.__name__
+            f"/{{item_id}}/{action}",
+            endpoint,
+            methods=["POST"],
+            name=endpoint.__name__,
+            response_model=out.one(item_model),
         )
 
     transition("submit", f"{permission}:submit")
@@ -88,7 +94,13 @@ def add_workflow_routes(
         return {"data": admin_get(session, item_id)}
 
     publish.__name__ = f"{entity_type}_publish"
-    router.add_api_route("/{item_id}/publish", publish, methods=["POST"], name=publish.__name__)
+    router.add_api_route(
+        "/{item_id}/publish",
+        publish,
+        methods=["POST"],
+        name=publish.__name__,
+        response_model=out.one(item_model),
+    )
 
     def preview_token(
         item_id: UUID,
@@ -102,7 +114,11 @@ def add_workflow_routes(
     preview_token.__name__ = f"{entity_type}_preview_token"
     if previewable:
         router.add_api_route(
-            "/{item_id}/preview-token", preview_token, methods=["POST"], name=preview_token.__name__
+            "/{item_id}/preview-token",
+            preview_token,
+            methods=["POST"],
+            name=preview_token.__name__,
+            response_model=out.one(out.PreviewToken),
         )
 
     def remove(
