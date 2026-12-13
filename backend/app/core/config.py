@@ -58,6 +58,8 @@ class Settings(BaseSettings):
     # None = keep inquiries forever. Retention policy is still to be agreed (plan §6).
     inquiry_retention_days: int | None = Field(default=None, ge=1)
     captcha_provider: str = Field(default="none", pattern=r"^(none)$")
+    # Largest body accepted outside the two upload routes (which use their own caps).
+    max_request_body_bytes: int = Field(default=1024 * 1024, ge=1)
     # Public API hardening (plan BE-9). 0 disables the read limit.
     public_read_limit_per_minute: int = Field(default=300, ge=0)
     rate_limit_exempt_ips: list[str] = Field(default_factory=list)  # e.g. an SSR server

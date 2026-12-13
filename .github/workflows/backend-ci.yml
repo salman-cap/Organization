@@ -44,6 +44,8 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # the breaking-change check reads the previous snapshot
 
       - uses: actions/setup-python@v5
         with:
@@ -61,10 +63,22 @@ jobs:
         run: mypy
 
       - name: Tests (PostgreSQL)
-        run: pytest
+        run: pytest --cov=app --cov-report=term --cov-fail-under=85
 
       - name: Dependency audit
         run: pip-audit -r requirements.txt --strict
+
+      # Compares the committed snapshot (kept current by the tests) with the one in the base
+      # branch, or in the previous commit for a push.
+      - name: Breaking API change check
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if git show "$BASE:backend/docs/openapi.json" > /tmp/openapi-base.json 2>/dev/null; then
+            python -m scripts.check_openapi_breaking /tmp/openapi-base.json docs/openapi.json
+          else
+            echo "No earlier snapshot to compare with."
+          fi
 
       - name: Export OpenAPI
         run: python -m scripts.export_openapi openapi.json

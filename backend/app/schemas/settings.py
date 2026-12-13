@@ -16,6 +16,9 @@ class _Group(BaseModel):
 
 def _href(value: str) -> str:
     """A site-relative path or an http(s) URL; never ``javascript:`` or ``//host``."""
+    # Browsers drop tabs/newlines and read "\\" as "/", either of which can escape the site.
+    if any(c.isspace() or ord(c) < 32 for c in value):
+        raise ValueError("must not contain spaces or control characters")
     relative = value.startswith("/") and not value.startswith("//") and "\\" not in value
     if relative or value.lower().startswith(("http://", "https://")):
         return value

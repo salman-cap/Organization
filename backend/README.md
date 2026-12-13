@@ -2,6 +2,10 @@
 
 FastAPI backend for the Savexa platform.
 
+Documentation: [architecture](docs/architecture.md) · [API reference](docs/api-documentation.md) ·
+[database schema](docs/database-schema.md) · [setup and operations](docs/setup-guide.md) ·
+[implementation report](docs/implementation-report.md)
+
 ## Local development
 
 The quickest route is Docker Compose from the repository root; see the
@@ -75,8 +79,7 @@ from `app/db/mixins.py`. These give the slug, the publication state and visibili
 VARCHAR with a CHECK constraint, defaulting to a private draft), publish stamps, SEO fields
 and author columns.
 
-The content and inquiry domains are intentionally left for their corresponding implementation
-phases. Production baseline seeding requires the Super Admin email and password variables above;
+Production baseline seeding requires the Super Admin email and password variables above;
 demo seeding is always disabled in production.
 
 

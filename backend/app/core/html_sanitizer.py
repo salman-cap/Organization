@@ -28,8 +28,9 @@ SAFE_SCHEMES = ("http://", "https://", "mailto:", "tel:")
 def _safe_href(value: str) -> str | None:
     href = value.strip()
     compact = "".join(href.split()).lower()  # "java\nscript:" tricks
+    # Browsers treat "\\" like "/", so "/\\host" would leave the site.
     if compact.startswith(SAFE_SCHEMES) or (
-        compact.startswith(("/", "#")) and not compact.startswith("//")
+        compact.startswith(("/", "#")) and not compact.replace("\\", "/").startswith("//")
     ):
         return href
     return None

@@ -26,17 +26,3 @@ def public_scope(model: Any) -> ColumnElement[bool]:
         model.published_at.is_not(None),
         model.published_at <= datetime.now(UTC),
     )
-
-
-def is_public(item: Any, *, now: datetime | None = None) -> bool:
-    """Python mirror of :func:`public_scope` for already-loaded rows (tests/serializers)."""
-    current = now or datetime.now(UTC)
-    published_at = item.published_at
-    if published_at is not None and published_at.tzinfo is None:
-        published_at = published_at.replace(tzinfo=UTC)
-    return bool(
-        item.publication_state == "published"
-        and item.visibility == "public"
-        and published_at is not None
-        and published_at <= current
-    )

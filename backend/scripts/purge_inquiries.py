@@ -20,7 +20,7 @@ from app.storage import get_storage
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])  # type: ignore[union-attr]
+    parser = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
     parser.add_argument("--older-than-days", type=int, default=settings.inquiry_retention_days)
     parser.add_argument("--execute", action="store_true", help="actually delete (default: dry run)")
     args = parser.parse_args(argv)

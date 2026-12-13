@@ -1,7 +1,7 @@
 # SAVEXA — Backend Plan
 
 **Scope:** Central FastAPI + PostgreSQL backend serving two independent React apps (public website, admin application).
-**Status:** In progress — BE-1 to BE-9 complete (see the load-check caveat), BE-10 not started. BE-0 sign-off was not formally recorded (see below).
+**Status:** In progress — BE-1 to BE-10 complete, except the cross-app E2E item (the frontend apps do not exist yet). BE-0 sign-off was not formally recorded (see below).
 **Last status review:** 2026-12-11
 **Companion documents:** `SAVEXA-frontend-plan.md`, `savexa-ui-screens.html`.
 
@@ -21,9 +21,9 @@
 | BE-7 Inquiries & lead capture | 🟢 Done | `GET /public/inquiries/form-token` + `POST /public/inquiries` (multipart): field-level validation, consent, honeypot, signed-form-token timing check, optional captcha adapter, link-count spam score, one generic `submission_rejected` for every bot signal, per-IP burst limit + DB-backed per-IP/per-email hourly limits (429 + `Retry-After`), duplicate detection, hashed IP, reference code `SX-<year>-XXXXXX`, PDF/JPEG/PNG/WebP attachment in private storage. Admin list/detail/PATCH (status, assignee)/notes/attachment download with history + audit rows; optional notification email; `scripts/purge_inquiries.py` (dry run by default). |
 | BE-8 Dashboard, settings, audit | 🟢 Done | `/admin/dashboard/summary`, `/inquiries-timeseries`, `/pipeline`, `/recent-activity`; `GET/PUT /admin/settings/{key}` with a validated model per group; `/public/site` projects the stored settings (ETag); `/admin/audit-logs` with filters and CSV export (audited, formula-injection safe). |
 | BE-9 Public hardening & performance | 🟡 Done, one caveat | ETag/304 on all public reads, gzip, per-IP read limit, security headers on every response, refusal to start in production with unsafe settings, `content_version` + optional rebuild webhook, `scripts/load_check.py`. Paginated lists meet p95 < 200 ms on 1,200 rows; unpaginated `/public/ongoing` does not when over 1,000 items qualify. |
-| BE-10 | ⛔ Not started | |
+| BE-10 Quality gate & handover | 🟡 Done, E2E pending | 93.7% coverage (services and repositories ≥ 88%, CI gate 85%), security pass with three fixes, `pip-audit` clean, full OpenAPI snapshot + breaking-change check in CI, Dependabot, architecture/API/setup docs and an implementation report in `backend/docs/`. |
 
-**Test status:** 314 tests pass against PostgreSQL 16 (`TEST_DATABASE_URL` → the Compose `savexa_test` database), including migration round trip, drift check, audit trigger, `citext`, and content/inquiry constraint tests. Without `TEST_DATABASE_URL` the suite falls back to SQLite (234 pass, 80 PostgreSQL-only skipped).
+**Test status:** 333 tests pass against PostgreSQL 16 (`TEST_DATABASE_URL` → the Compose `savexa_test` database), including migration round trip, drift check, audit trigger, `citext`, and content/inquiry constraint tests. Without `TEST_DATABASE_URL` the suite falls back to SQLite (253 pass, 80 PostgreSQL-only skipped).
 
 ### Known deviations from this plan
 
@@ -51,7 +51,9 @@
 
 - BE-9 notes: load check (1,200 rows per content type, local PostgreSQL, 2026-12-11): every list SQL statement ran in about 10 ms or less under `EXPLAIN ANALYZE`, so no indexes were added; paginated lists p95 about 20–110 ms. `/public/ongoing` took about 390 ms with ~1,100 ongoing items and `/public/seo/urls` and `/public/services` (also unpaginated) 140–260 ms between runs; realistic volumes are far smaller, and paginating them would change the API contract. Production mode (`ENVIRONMENT=production`) requires a strong JWT secret, a non-default database password and https origins/URLs, and disables docs and OpenAPI. Behind a proxy, set uvicorn `--forwarded-allow-ips` or all visitors share one rate-limit bucket; an SSR server needs `RATE_LIMIT_EXEMPT_IPS`. Rate limits are per process (D6). `content_version` over-announces by design (e.g. draft child rows).
 
-**Recommended next steps:** install the pre-commit hooks (blocked by Windows Application Control on the dev machine); record D1–D10 decisions; snapshot Contract Freezes 2 and 3; start BE-10 (quality gate, security review, handover).
+- BE-10 notes: see `backend/docs/implementation-report.md`. Fixed during the security pass: failed logins now audited (`auth.login_failed`), a request body size limit (`MAX_REQUEST_BODY_BYTES`), and `/\host`-style links rejected by the sanitiser and settings. The HTML sanitiser is our own allow-list parser, not `nh3`. The earlier "stalled test" runs were the laptop entering Modern Standby, not a code fault. Most operations have no typed response model (161 of 181), so the OpenAPI snapshot and breaking-change check cannot see response-field changes on them. Cross-app E2E (FE-15) is not possible until the frontends exist.
+
+**Recommended next steps:** install the pre-commit hooks (blocked by Windows Application Control on the dev machine); record D1–D10 decisions; snapshot Contract Freezes 2 and 3; add typed response models; start FE-1 (frontend foundation); watch the first CI run.
 
 ---
 
@@ -672,12 +674,12 @@ Size key: S ≈ days, M ≈ 1–2 weeks, L ≈ 2–3 weeks for one engineer. The
 
 **Goal:** Prove it works end to end and document it.
 **Work**
-- [ ] Coverage report (target ≥ 85% on services/repositories); mutation of critical auth paths by review rather than tooling.
-- [ ] Full security pass against §6; dependency audit; secret scan.
-- [ ] OpenAPI snapshot committed; breaking-change check wired to CI.
-- [ ] Complete `docs/architecture.md`, `database-schema.md`, `api-documentation.md`, `setup-guide.md`; backend README sections.
+- [x] Coverage report (target ≥ 85% on services/repositories); mutation of critical auth paths by review rather than tooling.
+- [x] Full security pass against §6; dependency audit; secret scan.
+- [x] OpenAPI snapshot committed; breaking-change check wired to CI.
+- [x] Complete `docs/architecture.md`, `database-schema.md`, `api-documentation.md`, `setup-guide.md`; backend README sections.
 - [ ] Participate in cross-app E2E (see FE-15).
-- [ ] Final implementation report listing what was tested and how.
+- [x] Final implementation report listing what was tested and how.
 
 **Exit:** Backend portion of the Definition of Done is met.
 

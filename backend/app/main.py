@@ -27,6 +27,7 @@ from app.core.config import Settings, settings
 from app.core.errors import register_exception_handlers
 from app.core.logging import configure_logging
 from app.core.production import is_production, verify_production_settings
+from app.middleware.body_limit import BodySizeLimitMiddleware
 from app.middleware.csrf import CsrfOriginMiddleware
 from app.middleware.public_rate_limit import PublicReadRateLimitMiddleware
 from app.middleware.request_context import REQUEST_ID_HEADER, RequestContextMiddleware
@@ -61,6 +62,7 @@ def create_app(app_settings: Settings = settings) -> FastAPI:
 
     # Middleware added last runs first: RequestContext wraps everything so CSRF rejections,
     # CORS responses and 500s all carry a request ID and appear in the access log.
+    application.add_middleware(BodySizeLimitMiddleware, app_settings=app_settings)
     application.add_middleware(CsrfOriginMiddleware)
     application.add_middleware(PublicReadRateLimitMiddleware, app_settings=app_settings)
     application.add_middleware(

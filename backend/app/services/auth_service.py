@@ -48,6 +48,25 @@ def _record_audit(
     )
 
 
+def _record_login_failure(
+    session: Session,
+    user: User | None,
+    email: str,
+    reason: str,
+    request: Request | None,
+) -> None:
+    """Audited for investigation only; the client always gets the same generic answer."""
+    _record_audit(
+        session,
+        action="auth.login_failed",
+        actor_id=None,  # nobody has proved who they are
+        entity_type="user",
+        entity_id=user.id if user else None,
+        request=request,
+        metadata={"email": email.strip().lower()[:320], "reason": reason},
+    )
+
+
 def get_user_by_email(
     session: Session,
     email: str,
@@ -106,16 +125,17 @@ def authenticate_user(
         include_inactive=True,
         for_update=True,
     )
+    reason: str | None = None
     if user is None:
+        reason = "unknown_account"
+    elif not user.is_active:
+        reason = "inactive"
+    elif user.locked_until and _utc(user.locked_until) > current_time:
+        reason = "locked"
+    if user is None or reason:
         burn_password_verification(password)
-        return None
-
-    if not user.is_active:
-        burn_password_verification(password)
-        return None
-
-    if user.locked_until and _utc(user.locked_until) > current_time:
-        burn_password_verification(password)
+        _record_login_failure(session, user, email, reason or "unknown_account", request)
+        session.commit()
         return None
 
     try:
@@ -141,6 +161,7 @@ def authenticate_user(
                 request=request,
                 metadata={"lockout_seconds": backoff},
             )
+        _record_login_failure(session, user, email, "bad_password", request)
         session.commit()
         return None
 
