@@ -43,11 +43,11 @@ jobs:
       DATABASE_URL: postgresql+psycopg://savexa:ci-only-password@localhost:5432/savexa_test
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0 # the breaking-change check reads the previous snapshot
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
           cache: pip
@@ -83,7 +83,7 @@ jobs:
       - name: Export OpenAPI
         run: python -m scripts.export_openapi openapi.json
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: openapi
           path: backend/openapi.json
@@ -93,7 +93,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Build backend image
         run: docker build --tag savexa-backend:ci .
       - name: Image runs as non-root

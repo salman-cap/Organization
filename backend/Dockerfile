@@ -1,5 +1,5 @@
 # ---- build stage: compile wheels for all pinned dependencies -------------------------
-FROM python:3.12-slim AS build
+FROM python:3.13-slim AS build
 
 ENV PIP_DISABLE_PIP_VERSION_CHECK=1 \
     PIP_NO_CACHE_DIR=1
@@ -9,7 +9,7 @@ COPY requirements.txt ./
 RUN pip wheel --wheel-dir /wheels -r requirements.txt
 
 # ---- runtime stage: no compilers, no build cache, non-root user ---------------------
-FROM python:3.12-slim AS runtime
+FROM python:3.13-slim AS runtime
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
