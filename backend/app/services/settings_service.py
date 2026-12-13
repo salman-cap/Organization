@@ -10,6 +10,7 @@ from fastapi import Request
 from pydantic import BaseModel, ValidationError
 from sqlalchemy.orm import Session
 
+from app.core.config import settings
 from app.core.errors import NotFoundError, UnprocessableError
 from app.models import MediaAsset, SiteSetting, User
 from app.schemas.settings import (
@@ -125,6 +126,7 @@ def referenced_media_ids(session: Session) -> list[UUID]:
 
 
 def public_site(session: Session, storage: StorageBackend) -> dict[str, Any]:
+    app_settings = settings
     company = _load(session, "company", CompanySettings)
     seo = _load(session, "seo_defaults", SeoDefaultSettings)
     media = MediaLookup(
@@ -133,6 +135,11 @@ def public_site(session: Session, storage: StorageBackend) -> dict[str, Any]:
         {company.logo_light_media_id, company.logo_dark_media_id, seo.og_image_media_id},
     )
     navigation = _load(session, "navigation", NavigationSettings)
+    captcha = (
+        {"provider": app_settings.captcha_provider, "site_key": app_settings.captcha_site_key}
+        if app_settings.captcha_provider != "none" and app_settings.captcha_site_key
+        else None
+    )
     return {
         "name": company.name,
         "tagline": company.tagline,
@@ -144,6 +151,7 @@ def public_site(session: Session, storage: StorageBackend) -> dict[str, Any]:
         "navigation": [i.model_dump() for i in navigation.items if i.visible],
         "footer": _load(session, "footer", FooterSettings).model_dump(),
         "theme": _load(session, "theme", ThemeSettings).model_dump(),
+        "captcha": captcha,
         "seo_defaults": {
             **seo.model_dump(exclude={"og_image_media_id"}),
             "og_image": media.out(seo.og_image_media_id),

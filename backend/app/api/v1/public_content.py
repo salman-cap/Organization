@@ -142,7 +142,17 @@ _PREVIEWS = {
 }
 
 
-@router.get("/preview/{token}", include_in_schema=True)
+@router.get(
+    "/preview/{token}",
+    response_model=DataResponse[
+        schemas.PublicProduct
+        | schemas.PublicUpdate
+        | schemas.PublicBlogPost
+        | schemas.PublicService
+        | schemas.PublicProject
+        | schemas.PublicCaseStudy
+    ],
+)
 def public_preview(token: str, session: Db, storage: Storage) -> Response:
     """Draft content in its public shape, for staff review. Never cached or indexed."""
     resource, item_id = read_preview_token(token)

@@ -121,6 +121,11 @@ class PublicSeoDefaults(BaseModel):
     og_image: MediaOut | None = None
 
 
+class PublicCaptcha(BaseModel):
+    provider: str
+    site_key: str
+
+
 class PublicSite(BaseModel):
     name: str
     content_version: str = "0"  # changes whenever public content does
@@ -134,3 +139,4 @@ class PublicSite(BaseModel):
     footer: FooterSettings
     theme: ThemeSettings
     seo_defaults: PublicSeoDefaults
+    captcha: PublicCaptcha | None = None  # present only when a provider is configured

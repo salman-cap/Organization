@@ -7,6 +7,7 @@ from fastapi import Depends, HTTPException, Request, status
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
+from app.core.errors import PermissionDeniedError
 from app.core.security import decode_access_token
 from app.db.session import get_session_factory
 from app.models.auth import User
@@ -66,6 +67,14 @@ def require_permission(permission: str) -> Callable[..., User]:
     def guard(
         user: User = Depends(current_user),  # noqa: B008
     ) -> User:
+        if user.must_change_password:
+            # Bootstrapped and invited accounts must choose their own password first. Only
+            # routes that use current_user directly (/auth/me, change-password, logout,
+            # refresh) stay reachable.
+            raise PermissionDeniedError(
+                "You must change your password before continuing.",
+                code="password_change_required",
+            )
         if permission not in permission_keys(user):
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,

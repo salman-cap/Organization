@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 from app.api.deps import get_db
 from app.api.public_cache import etag_matches, public_response
 from app.core.errors import NotFoundError
+from app.schemas import responses as out
 from app.schemas.settings import PublicSite
 from app.services import content_version, settings_service
 from app.storage import StorageBackend, StorageKeyError, StorageNotFoundError, get_storage
@@ -16,7 +17,7 @@ from app.storage.base import is_private, validate_key
 router = APIRouter(prefix="/public", tags=["public"])
 
 
-@router.get("/site", response_model=None)
+@router.get("/site", response_model=out.one(PublicSite))
 def get_site(
     request: Request,
     session: Session = Depends(get_db),  # noqa: B008
@@ -27,7 +28,7 @@ def get_site(
     return public_response(request, PublicSite, site)
 
 
-@router.get("/health")
+@router.get("/health", response_model=out.StatusMessage)
 async def public_health() -> dict[str, str]:
     return {"status": "ok"}
 

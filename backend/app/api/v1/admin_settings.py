@@ -9,17 +9,22 @@ from sqlalchemy.orm import Session
 
 from app.api.deps import get_db, require_permission
 from app.models.auth import User
+from app.schemas import responses as out
 from app.services import settings_service
 
 router = APIRouter(prefix="/admin/settings", tags=["admin-settings"])
 
 
-@router.get("/{key}", dependencies=[Depends(require_permission("settings:read"))])
+@router.get(
+    "/{key}",
+    dependencies=[Depends(require_permission("settings:read"))],
+    response_model=out.one(out.SettingOut),
+)
 def get_setting(key: str, session: Session = Depends(get_db)) -> dict[str, Any]:  # noqa: B008
     return {"data": settings_service.get_setting(session, key)}
 
 
-@router.put("/{key}")
+@router.put("/{key}", response_model=out.one(out.SettingOut))
 def put_setting(
     key: str,
     request: Request,

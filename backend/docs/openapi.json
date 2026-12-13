@@ -1,6 +1,93 @@
 {
   "components": {
     "schemas": {
+      "ActionLink": {
+        "description": "Only present when no mail transport is configured (shown to the Super Admin).",
+        "properties": {
+          "action_link": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Action Link"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          },
+          "user": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UserOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "title": "ActionLink",
+        "type": "object"
+      },
+      "ActivityEntry": {
+        "properties": {
+          "action": {
+            "title": "Action",
+            "type": "string"
+          },
+          "actor_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actor Name"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "entity_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entity Id"
+          },
+          "entity_type": {
+            "title": "Entity Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "action",
+          "entity_type",
+          "entity_id",
+          "actor_name",
+          "created_at"
+        ],
+        "title": "ActivityEntry",
+        "type": "object"
+      },
       "ApproveRequest": {
         "additionalProperties": false,
         "properties": {
@@ -15,6 +102,167 @@
           "consent_note"
         ],
         "title": "ApproveRequest",
+        "type": "object"
+      },
+      "AuditActor": {
+        "properties": {
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "full_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Full Name"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "full_name",
+          "email"
+        ],
+        "title": "AuditActor",
+        "type": "object"
+      },
+      "AuditEntry": {
+        "properties": {
+          "action": {
+            "title": "Action",
+            "type": "string"
+          },
+          "actor": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AuditActor"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "entity_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entity Id"
+          },
+          "entity_type": {
+            "title": "Entity Type",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "ip": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ip"
+          },
+          "metadata": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Metadata"
+          },
+          "user_agent": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "User Agent"
+          }
+        },
+        "required": [
+          "id",
+          "created_at",
+          "actor",
+          "action",
+          "entity_type",
+          "entity_id",
+          "metadata",
+          "ip",
+          "user_agent"
+        ],
+        "title": "AuditEntry",
+        "type": "object"
+      },
+      "BlogCategoryAdmin": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "slug",
+          "id",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "BlogCategoryAdmin",
         "type": "object"
       },
       "BlogCategoryOut": {
@@ -38,6 +286,209 @@
           "slug"
         ],
         "title": "BlogCategoryOut",
+        "type": "object"
+      },
+      "BlogPostAdmin": {
+        "properties": {
+          "author_id": {
+            "title": "Author Id",
+            "type": "string"
+          },
+          "body": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Body"
+          },
+          "category_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category Id"
+          },
+          "cover_media_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cover Media Id"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By"
+          },
+          "excerpt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Excerpt"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "og_media_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Og Media Id"
+          },
+          "publication_state": {
+            "title": "Publication State",
+            "type": "string"
+          },
+          "published_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published At"
+          },
+          "published_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published By"
+          },
+          "reading_minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reading Minutes"
+          },
+          "seo_description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seo Description"
+          },
+          "seo_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seo Title"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "tags": {
+            "items": {
+              "$ref": "#/components/schemas/TagRef"
+            },
+            "title": "Tags",
+            "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "updated_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated By"
+          },
+          "visibility": {
+            "title": "Visibility",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "excerpt",
+          "body",
+          "cover_media_id",
+          "author_id",
+          "category_id",
+          "reading_minutes",
+          "id",
+          "created_at",
+          "updated_at",
+          "slug",
+          "published_at",
+          "publication_state",
+          "visibility",
+          "published_by",
+          "created_by",
+          "updated_by",
+          "seo_title",
+          "seo_description",
+          "og_media_id",
+          "tags"
+        ],
+        "title": "BlogPostAdmin",
         "type": "object"
       },
       "BlogPostCreate": {
@@ -399,6 +850,268 @@
           "file"
         ],
         "title": "Body_upload_api_v1_admin_media_post",
+        "type": "object"
+      },
+      "CaseStudyAdmin": {
+        "properties": {
+          "architecture_html": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Architecture Html"
+          },
+          "architecture_media_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Architecture Media Id"
+          },
+          "challenges": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Challenges"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By"
+          },
+          "features": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Features"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "media": {
+            "items": {
+              "$ref": "#/components/schemas/ProjectMediaOut"
+            },
+            "title": "Media",
+            "type": "array"
+          },
+          "og_media_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Og Media Id"
+          },
+          "problem": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Problem"
+          },
+          "process": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Process"
+          },
+          "project_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Project Id"
+          },
+          "publication_state": {
+            "title": "Publication State",
+            "type": "string"
+          },
+          "published_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published At"
+          },
+          "published_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published By"
+          },
+          "related_project_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Related Project Ids",
+            "type": "array"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/CaseStudyResultOut"
+            },
+            "title": "Results",
+            "type": "array"
+          },
+          "seo_description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seo Description"
+          },
+          "seo_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seo Title"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "solution": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Solution"
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Summary"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "updated_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated By"
+          },
+          "visibility": {
+            "title": "Visibility",
+            "type": "string"
+          }
+        },
+        "required": [
+          "project_id",
+          "title",
+          "summary",
+          "problem",
+          "challenges",
+          "solution",
+          "architecture_html",
+          "architecture_media_id",
+          "process",
+          "features",
+          "id",
+          "created_at",
+          "updated_at",
+          "slug",
+          "published_at",
+          "publication_state",
+          "visibility",
+          "published_by",
+          "created_by",
+          "updated_by",
+          "seo_title",
+          "seo_description",
+          "og_media_id",
+          "results",
+          "media",
+          "related_project_ids"
+        ],
+        "title": "CaseStudyAdmin",
         "type": "object"
       },
       "CaseStudyCreate": {
@@ -858,6 +1571,70 @@
         "title": "CaseStudyRef",
         "type": "object"
       },
+      "CaseStudyResultOut": {
+        "properties": {
+          "client_approved": {
+            "title": "Client Approved",
+            "type": "boolean"
+          },
+          "evidence_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidence Note"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "value_text": {
+            "title": "Value Text",
+            "type": "string"
+          },
+          "verified_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verified At"
+          },
+          "verified_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verified By"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "value_text",
+          "evidence_note",
+          "verified_by",
+          "verified_at",
+          "client_approved"
+        ],
+        "title": "CaseStudyResultOut",
+        "type": "object"
+      },
       "CategoryCreate": {
         "additionalProperties": false,
         "properties": {
@@ -969,6 +1746,311 @@
         "title": "CategoryPatch",
         "type": "object"
       },
+      "CategoryRef": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "CategoryRef",
+        "type": "object"
+      },
+      "ContactSettings": {
+        "additionalProperties": false,
+        "properties": {
+          "address": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Address"
+          },
+          "business_hours": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Business Hours"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "format": "email",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9+()\\-.\\s]{5,50}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
+          },
+          "whatsapp": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9+()\\-.\\s]{5,50}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Whatsapp"
+          }
+        },
+        "title": "ContactSettings",
+        "type": "object"
+      },
+      "DashboardSummary": {
+        "properties": {
+          "active_projects": {
+            "title": "Active Projects",
+            "type": "integer"
+          },
+          "completed_projects": {
+            "title": "Completed Projects",
+            "type": "integer"
+          },
+          "new_inquiries": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "New Inquiries"
+          },
+          "pending_inquiries": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pending Inquiries"
+          },
+          "published_products": {
+            "title": "Published Products",
+            "type": "integer"
+          },
+          "total_projects": {
+            "title": "Total Projects",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total_projects",
+          "completed_projects",
+          "active_projects",
+          "published_products",
+          "new_inquiries",
+          "pending_inquiries"
+        ],
+        "title": "DashboardSummary",
+        "type": "object"
+      },
+      "DataResponse_ActionLink_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/ActionLink"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "DataResponse[ActionLink]",
+        "type": "object"
+      },
+      "DataResponse_BlogCategoryAdmin_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/BlogCategoryAdmin"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "DataResponse[BlogCategoryAdmin]",
+        "type": "object"
+      },
+      "DataResponse_BlogPostAdmin_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/BlogPostAdmin"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "DataResponse[BlogPostAdmin]",
+        "type": "object"
+      },
+      "DataResponse_CaseStudyAdmin_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/CaseStudyAdmin"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "DataResponse[CaseStudyAdmin]",
+        "type": "object"
+      },
+      "DataResponse_DashboardSummary_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/DashboardSummary"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "DataResponse[DashboardSummary]",
+        "type": "object"
+      },
+      "DataResponse_FormToken_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/FormToken"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "DataResponse[FormToken]",
+        "type": "object"
+      },
+      "DataResponse_HealthStatus_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/HealthStatus"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "DataResponse[HealthStatus]",
+        "type": "object"
+      },
+      "DataResponse_InquiryDetail_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/InquiryDetail"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "DataResponse[InquiryDetail]",
+        "type": "object"
+      },
+      "DataResponse_InquiryReceipt_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/InquiryReceipt"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "DataResponse[InquiryReceipt]",
+        "type": "object"
+      },
+      "DataResponse_MediaAdmin_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/MediaAdmin"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "DataResponse[MediaAdmin]",
+        "type": "object"
+      },
+      "DataResponse_PreviewToken_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/PreviewToken"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "DataResponse[PreviewToken]",
+        "type": "object"
+      },
+      "DataResponse_ProductAdmin_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/ProductAdmin"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "DataResponse[ProductAdmin]",
+        "type": "object"
+      },
+      "DataResponse_ProjectAdmin_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/ProjectAdmin"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "DataResponse[ProjectAdmin]",
+        "type": "object"
+      },
+      "DataResponse_ProjectCategoryAdmin_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/ProjectCategoryAdmin"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "DataResponse[ProjectCategoryAdmin]",
+        "type": "object"
+      },
       "DataResponse_PublicBlogPost_": {
         "properties": {
           "data": {
@@ -1041,6 +2123,18 @@
         "title": "DataResponse[PublicService]",
         "type": "object"
       },
+      "DataResponse_PublicSite_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/PublicSite"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "DataResponse[PublicSite]",
+        "type": "object"
+      },
       "DataResponse_PublicUpdate_": {
         "properties": {
           "data": {
@@ -1051,6 +2145,210 @@
           "data"
         ],
         "title": "DataResponse[PublicUpdate]",
+        "type": "object"
+      },
+      "DataResponse_ReadyStatus_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/ReadyStatus"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "DataResponse[ReadyStatus]",
+        "type": "object"
+      },
+      "DataResponse_ServiceAdmin_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/ServiceAdmin"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "DataResponse[ServiceAdmin]",
+        "type": "object"
+      },
+      "DataResponse_SettingOut_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/SettingOut"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "DataResponse[SettingOut]",
+        "type": "object"
+      },
+      "DataResponse_TagAdmin_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/TagAdmin"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "DataResponse[TagAdmin]",
+        "type": "object"
+      },
+      "DataResponse_TeamMemberAdmin_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/TeamMemberAdmin"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "DataResponse[TeamMemberAdmin]",
+        "type": "object"
+      },
+      "DataResponse_TechnologyAdmin_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/TechnologyAdmin"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "DataResponse[TechnologyAdmin]",
+        "type": "object"
+      },
+      "DataResponse_TestimonialAdmin_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/TestimonialAdmin"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "DataResponse[TestimonialAdmin]",
+        "type": "object"
+      },
+      "DataResponse_Union_PublicProduct__PublicUpdate__PublicBlogPost__PublicService__PublicProject__PublicCaseStudy__": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PublicProduct"
+              },
+              {
+                "$ref": "#/components/schemas/PublicUpdate"
+              },
+              {
+                "$ref": "#/components/schemas/PublicBlogPost"
+              },
+              {
+                "$ref": "#/components/schemas/PublicService"
+              },
+              {
+                "$ref": "#/components/schemas/PublicProject"
+              },
+              {
+                "$ref": "#/components/schemas/PublicCaseStudy"
+              }
+            ],
+            "title": "Data"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "DataResponse[Union[PublicProduct, PublicUpdate, PublicBlogPost, PublicService, PublicProject, PublicCaseStudy]]",
+        "type": "object"
+      },
+      "DataResponse_UpdateAdmin_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/UpdateAdmin"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "DataResponse[UpdateAdmin]",
+        "type": "object"
+      },
+      "DataResponse_UserEnvelope_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/UserEnvelope"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "DataResponse[UserEnvelope]",
+        "type": "object"
+      },
+      "DataResponse_list_ActivityEntry__": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/ActivityEntry"
+            },
+            "title": "Data",
+            "type": "array"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "DataResponse[list[ActivityEntry]]",
+        "type": "object"
+      },
+      "DataResponse_list_MilestoneOut__": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/app__schemas__responses__MilestoneOut"
+            },
+            "title": "Data",
+            "type": "array"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "DataResponse[list[MilestoneOut]]",
+        "type": "object"
+      },
+      "DataResponse_list_MonthCount__": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/MonthCount"
+            },
+            "title": "Data",
+            "type": "array"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "DataResponse[list[MonthCount]]",
+        "type": "object"
+      },
+      "DataResponse_list_PipelineStage__": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/PipelineStage"
+            },
+            "title": "Data",
+            "type": "array"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "DataResponse[list[PipelineStage]]",
         "type": "object"
       },
       "DataResponse_list_PublicCategoryCount__": {
@@ -1165,6 +2463,22 @@
         "title": "DataResponse[list[SeoUrl]]",
         "type": "object"
       },
+      "DataResponse_list_ServiceAdmin__": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/ServiceAdmin"
+            },
+            "title": "Data",
+            "type": "array"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "DataResponse[list[ServiceAdmin]]",
+        "type": "object"
+      },
       "ErrorBody": {
         "properties": {
           "code": {
@@ -1262,6 +2576,105 @@
         "title": "FeatureOut",
         "type": "object"
       },
+      "FooterColumn": {
+        "additionalProperties": false,
+        "properties": {
+          "links": {
+            "items": {
+              "$ref": "#/components/schemas/FooterLink"
+            },
+            "maxItems": 10,
+            "title": "Links",
+            "type": "array"
+          },
+          "title": {
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title"
+        ],
+        "title": "FooterColumn",
+        "type": "object"
+      },
+      "FooterLink": {
+        "additionalProperties": false,
+        "properties": {
+          "href": {
+            "maxLength": 2048,
+            "minLength": 1,
+            "title": "Href",
+            "type": "string"
+          },
+          "label": {
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "href"
+        ],
+        "title": "FooterLink",
+        "type": "object"
+      },
+      "FooterSettings": {
+        "additionalProperties": false,
+        "properties": {
+          "columns": {
+            "items": {
+              "$ref": "#/components/schemas/FooterColumn"
+            },
+            "maxItems": 5,
+            "title": "Columns",
+            "type": "array"
+          },
+          "copyright": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Copyright"
+          },
+          "text": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text"
+          }
+        },
+        "title": "FooterSettings",
+        "type": "object"
+      },
+      "FormToken": {
+        "properties": {
+          "form_token": {
+            "title": "Form Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "form_token"
+        ],
+        "title": "FormToken",
+        "type": "object"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -1275,8 +2688,221 @@
         "title": "HTTPValidationError",
         "type": "object"
       },
+      "HealthStatus": {
+        "properties": {
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "HealthStatus",
+        "type": "object"
+      },
+      "InquiryAttachmentOut": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "mime_type": {
+            "title": "Mime Type",
+            "type": "string"
+          },
+          "original_name": {
+            "title": "Original Name",
+            "type": "string"
+          },
+          "scan_status": {
+            "title": "Scan Status",
+            "type": "string"
+          },
+          "size_bytes": {
+            "title": "Size Bytes",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "original_name",
+          "mime_type",
+          "size_bytes",
+          "scan_status",
+          "created_at"
+        ],
+        "title": "InquiryAttachmentOut",
+        "type": "object"
+      },
+      "InquiryDetail": {
+        "properties": {
+          "assigned_to": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assigned To"
+          },
+          "attachment_count": {
+            "title": "Attachment Count",
+            "type": "integer"
+          },
+          "attachments": {
+            "items": {
+              "$ref": "#/components/schemas/InquiryAttachmentOut"
+            },
+            "title": "Attachments",
+            "type": "array"
+          },
+          "budget_range": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Budget Range"
+          },
+          "company": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Company"
+          },
+          "consent_at": {
+            "format": "date-time",
+            "title": "Consent At",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "full_name": {
+            "title": "Full Name",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "notes": {
+            "items": {
+              "$ref": "#/components/schemas/InquiryNoteOut"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
+          },
+          "preferred_contact": {
+            "title": "Preferred Contact",
+            "type": "string"
+          },
+          "project_type": {
+            "title": "Project Type",
+            "type": "string"
+          },
+          "reference_code": {
+            "title": "Reference Code",
+            "type": "string"
+          },
+          "source_page": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Page"
+          },
+          "spam_score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Spam Score"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "status_history": {
+            "items": {
+              "$ref": "#/components/schemas/InquiryHistoryOut"
+            },
+            "title": "Status History",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "reference_code",
+          "full_name",
+          "email",
+          "company",
+          "project_type",
+          "status",
+          "assigned_to",
+          "attachment_count",
+          "created_at",
+          "phone",
+          "budget_range",
+          "description",
+          "preferred_contact",
+          "consent_at",
+          "source_page",
+          "spam_score",
+          "notes",
+          "status_history",
+          "attachments"
+        ],
+        "title": "InquiryDetail",
+        "type": "object"
+      },
       "InquiryForm": {
-        "description": "The public contact form. Field names are the multipart field names.",
+        "description": "The public contact form. Field names are the multipart field names.\n\nUnknown fields are ignored on purpose: browsers and bots add fields, and rejecting them would\nonly tell a bot which fields matter. Every known field is validated.",
         "properties": {
           "budget_range": {
             "anyOf": [
@@ -1404,7 +3030,190 @@
         "title": "InquiryForm",
         "type": "object"
       },
+      "InquiryHistoryOut": {
+        "properties": {
+          "changed_at": {
+            "format": "date-time",
+            "title": "Changed At",
+            "type": "string"
+          },
+          "changed_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Changed By"
+          },
+          "changed_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Changed By Name"
+          },
+          "from_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "From Status"
+          },
+          "to_status": {
+            "title": "To Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "from_status",
+          "to_status",
+          "changed_by",
+          "changed_by_name",
+          "changed_at"
+        ],
+        "title": "InquiryHistoryOut",
+        "type": "object"
+      },
+      "InquiryNoteOut": {
+        "properties": {
+          "author_id": {
+            "title": "Author Id",
+            "type": "string"
+          },
+          "author_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Author Name"
+          },
+          "body": {
+            "title": "Body",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "body",
+          "author_id",
+          "author_name",
+          "created_at"
+        ],
+        "title": "InquiryNoteOut",
+        "type": "object"
+      },
+      "InquiryReceipt": {
+        "properties": {
+          "reference_code": {
+            "title": "Reference Code",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reference_code"
+        ],
+        "title": "InquiryReceipt",
+        "type": "object"
+      },
+      "InquirySummary": {
+        "properties": {
+          "assigned_to": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assigned To"
+          },
+          "attachment_count": {
+            "title": "Attachment Count",
+            "type": "integer"
+          },
+          "company": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Company"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "full_name": {
+            "title": "Full Name",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "project_type": {
+            "title": "Project Type",
+            "type": "string"
+          },
+          "reference_code": {
+            "title": "Reference Code",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "reference_code",
+          "full_name",
+          "email",
+          "company",
+          "project_type",
+          "status",
+          "assigned_to",
+          "attachment_count",
+          "created_at"
+        ],
+        "title": "InquirySummary",
+        "type": "object"
+      },
       "InquiryUpdate": {
+        "additionalProperties": false,
         "properties": {
           "assigned_to": {
             "anyOf": [
@@ -1432,6 +3241,186 @@
           }
         },
         "title": "InquiryUpdate",
+        "type": "object"
+      },
+      "ListResponse_AuditEntry_": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/AuditEntry"
+            },
+            "title": "Data",
+            "type": "array"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PageMeta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "ListResponse[AuditEntry]",
+        "type": "object"
+      },
+      "ListResponse_BlogCategoryAdmin_": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/BlogCategoryAdmin"
+            },
+            "title": "Data",
+            "type": "array"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PageMeta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "ListResponse[BlogCategoryAdmin]",
+        "type": "object"
+      },
+      "ListResponse_BlogPostAdmin_": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/BlogPostAdmin"
+            },
+            "title": "Data",
+            "type": "array"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PageMeta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "ListResponse[BlogPostAdmin]",
+        "type": "object"
+      },
+      "ListResponse_CaseStudyAdmin_": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/CaseStudyAdmin"
+            },
+            "title": "Data",
+            "type": "array"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PageMeta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "ListResponse[CaseStudyAdmin]",
+        "type": "object"
+      },
+      "ListResponse_InquirySummary_": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/InquirySummary"
+            },
+            "title": "Data",
+            "type": "array"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PageMeta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "ListResponse[InquirySummary]",
+        "type": "object"
+      },
+      "ListResponse_MediaAdmin_": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/MediaAdmin"
+            },
+            "title": "Data",
+            "type": "array"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PageMeta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "ListResponse[MediaAdmin]",
+        "type": "object"
+      },
+      "ListResponse_ProductAdmin_": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/ProductAdmin"
+            },
+            "title": "Data",
+            "type": "array"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PageMeta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "ListResponse[ProductAdmin]",
+        "type": "object"
+      },
+      "ListResponse_ProjectAdmin_": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/ProjectAdmin"
+            },
+            "title": "Data",
+            "type": "array"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PageMeta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "ListResponse[ProjectAdmin]",
+        "type": "object"
+      },
+      "ListResponse_ProjectCategoryAdmin_": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/ProjectCategoryAdmin"
+            },
+            "title": "Data",
+            "type": "array"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PageMeta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "ListResponse[ProjectCategoryAdmin]",
         "type": "object"
       },
       "ListResponse_PublicBlogPostSummary_": {
@@ -1534,7 +3523,148 @@
         "title": "ListResponse[PublicUpdateSummary]",
         "type": "object"
       },
+      "ListResponse_ServiceAdmin_": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/ServiceAdmin"
+            },
+            "title": "Data",
+            "type": "array"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PageMeta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "ListResponse[ServiceAdmin]",
+        "type": "object"
+      },
+      "ListResponse_TagAdmin_": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/TagAdmin"
+            },
+            "title": "Data",
+            "type": "array"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PageMeta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "ListResponse[TagAdmin]",
+        "type": "object"
+      },
+      "ListResponse_TeamMemberAdmin_": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/TeamMemberAdmin"
+            },
+            "title": "Data",
+            "type": "array"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PageMeta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "ListResponse[TeamMemberAdmin]",
+        "type": "object"
+      },
+      "ListResponse_TechnologyAdmin_": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/TechnologyAdmin"
+            },
+            "title": "Data",
+            "type": "array"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PageMeta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "ListResponse[TechnologyAdmin]",
+        "type": "object"
+      },
+      "ListResponse_TestimonialAdmin_": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/TestimonialAdmin"
+            },
+            "title": "Data",
+            "type": "array"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PageMeta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "ListResponse[TestimonialAdmin]",
+        "type": "object"
+      },
+      "ListResponse_UpdateAdmin_": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/UpdateAdmin"
+            },
+            "title": "Data",
+            "type": "array"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PageMeta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "ListResponse[UpdateAdmin]",
+        "type": "object"
+      },
+      "ListResponse_UserOut_": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/UserOut"
+            },
+            "title": "Data",
+            "type": "array"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PageMeta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "ListResponse[UserOut]",
+        "type": "object"
+      },
       "LoginRequest": {
+        "additionalProperties": false,
         "properties": {
           "email": {
             "format": "email",
@@ -1553,6 +3683,123 @@
           "password"
         ],
         "title": "LoginRequest",
+        "type": "object"
+      },
+      "MediaAdmin": {
+        "properties": {
+          "alt_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Alt Text"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          },
+          "height": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Height"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "mime_type": {
+            "title": "Mime Type",
+            "type": "string"
+          },
+          "original_filename": {
+            "title": "Original Filename",
+            "type": "string"
+          },
+          "sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sha256"
+          },
+          "size_bytes": {
+            "title": "Size Bytes",
+            "type": "integer"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          },
+          "usage_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Usage Count"
+          },
+          "variants": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Variants",
+            "type": "object"
+          },
+          "width": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Width"
+          }
+        },
+        "required": [
+          "id",
+          "url",
+          "variants",
+          "original_filename",
+          "mime_type",
+          "size_bytes",
+          "width",
+          "height",
+          "alt_text",
+          "kind",
+          "sha256",
+          "created_at"
+        ],
+        "title": "MediaAdmin",
         "type": "object"
       },
       "MediaItemOut": {
@@ -1664,6 +3911,7 @@
         "type": "object"
       },
       "MediaUpdateRequest": {
+        "additionalProperties": false,
         "properties": {
           "alt_text": {
             "anyOf": [
@@ -1720,24 +3968,6 @@
         "title": "MilestoneIn",
         "type": "object"
       },
-      "MilestoneOut": {
-        "properties": {
-          "state": {
-            "title": "State",
-            "type": "string"
-          },
-          "title": {
-            "title": "Title",
-            "type": "string"
-          }
-        },
-        "required": [
-          "title",
-          "state"
-        ],
-        "title": "MilestoneOut",
-        "type": "object"
-      },
       "MilestonesPut": {
         "additionalProperties": false,
         "properties": {
@@ -1754,6 +3984,24 @@
           "items"
         ],
         "title": "MilestonesPut",
+        "type": "object"
+      },
+      "MonthCount": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "month": {
+            "title": "Month",
+            "type": "string"
+          }
+        },
+        "required": [
+          "month",
+          "count"
+        ],
+        "title": "MonthCount",
         "type": "object"
       },
       "NamedCreate": {
@@ -1821,6 +4069,7 @@
         "type": "object"
       },
       "NoteCreate": {
+        "additionalProperties": false,
         "properties": {
           "body": {
             "maxLength": 5000,
@@ -1836,6 +4085,7 @@
         "type": "object"
       },
       "OneTimeTokenRequest": {
+        "additionalProperties": false,
         "properties": {
           "password": {
             "maxLength": 1024,
@@ -1871,7 +4121,7 @@
           },
           "milestones": {
             "items": {
-              "$ref": "#/components/schemas/MilestoneOut"
+              "$ref": "#/components/schemas/app__schemas__content__MilestoneOut"
             },
             "title": "Milestones",
             "type": "array"
@@ -1940,6 +4190,7 @@
         "type": "object"
       },
       "PasswordChangeRequest": {
+        "additionalProperties": false,
         "properties": {
           "current_password": {
             "maxLength": 1024,
@@ -1962,6 +4213,7 @@
         "type": "object"
       },
       "PasswordResetRequest": {
+        "additionalProperties": false,
         "properties": {
           "email": {
             "format": "email",
@@ -1973,6 +4225,24 @@
           "email"
         ],
         "title": "PasswordResetRequest",
+        "type": "object"
+      },
+      "PipelineStage": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "count"
+        ],
+        "title": "PipelineStage",
         "type": "object"
       },
       "PointOut": {
@@ -1991,6 +4261,268 @@
           "body"
         ],
         "title": "PointOut",
+        "type": "object"
+      },
+      "PreviewToken": {
+        "properties": {
+          "expires_in": {
+            "title": "Expires In",
+            "type": "integer"
+          },
+          "token": {
+            "title": "Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "token",
+          "expires_in"
+        ],
+        "title": "PreviewToken",
+        "type": "object"
+      },
+      "ProductAdmin": {
+        "properties": {
+          "category": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "docs_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Docs Url"
+          },
+          "features": {
+            "items": {
+              "$ref": "#/components/schemas/ProductFeatureOut"
+            },
+            "title": "Features",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "logo_media_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Logo Media Id"
+          },
+          "media": {
+            "items": {
+              "$ref": "#/components/schemas/ProductMediaOut"
+            },
+            "title": "Media",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "og_media_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Og Media Id"
+          },
+          "publication_state": {
+            "title": "Publication State",
+            "type": "string"
+          },
+          "published_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published At"
+          },
+          "published_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published By"
+          },
+          "release_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Release Date"
+          },
+          "seo_description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seo Description"
+          },
+          "seo_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seo Title"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "tagline": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tagline"
+          },
+          "technologies": {
+            "items": {
+              "$ref": "#/components/schemas/TechnologyRef"
+            },
+            "title": "Technologies",
+            "type": "array"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "updated_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated By"
+          },
+          "visibility": {
+            "title": "Visibility",
+            "type": "string"
+          },
+          "website_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Website Url"
+          }
+        },
+        "required": [
+          "name",
+          "tagline",
+          "description",
+          "category",
+          "status",
+          "release_date",
+          "website_url",
+          "docs_url",
+          "logo_media_id",
+          "id",
+          "created_at",
+          "updated_at",
+          "slug",
+          "published_at",
+          "publication_state",
+          "visibility",
+          "published_by",
+          "created_by",
+          "updated_by",
+          "seo_title",
+          "seo_description",
+          "og_media_id",
+          "features",
+          "technologies",
+          "media"
+        ],
+        "title": "ProductAdmin",
         "type": "object"
       },
       "ProductCreate": {
@@ -2166,6 +4698,31 @@
         "title": "ProductCreate",
         "type": "object"
       },
+      "ProductFeatureOut": {
+        "properties": {
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "description"
+        ],
+        "title": "ProductFeatureOut",
+        "type": "object"
+      },
       "ProductFeaturesPut": {
         "additionalProperties": false,
         "properties": {
@@ -2221,6 +4778,43 @@
           "media_id"
         ],
         "title": "ProductMediaItemIn",
+        "type": "object"
+      },
+      "ProductMediaOut": {
+        "properties": {
+          "alt_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Alt Text"
+          },
+          "caption": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Caption"
+          },
+          "media_id": {
+            "title": "Media Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "media_id",
+          "caption",
+          "alt_text"
+        ],
+        "title": "ProductMediaOut",
         "type": "object"
       },
       "ProductMediaPut": {
@@ -2457,6 +5051,358 @@
           "logo"
         ],
         "title": "ProductRef",
+        "type": "object"
+      },
+      "ProjectAdmin": {
+        "properties": {
+          "category": {
+            "$ref": "#/components/schemas/CategoryRef"
+          },
+          "category_id": {
+            "title": "Category Id",
+            "type": "string"
+          },
+          "client_display_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Display Name"
+          },
+          "client_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Name"
+          },
+          "completed_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completed On"
+          },
+          "cover_media_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cover Media Id"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "industry": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Industry"
+          },
+          "is_featured": {
+            "title": "Is Featured",
+            "type": "boolean"
+          },
+          "lifecycle_status": {
+            "title": "Lifecycle Status",
+            "type": "string"
+          },
+          "live_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Live Url"
+          },
+          "media": {
+            "items": {
+              "$ref": "#/components/schemas/ProjectMediaOut"
+            },
+            "title": "Media",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "og_media_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Og Media Id"
+          },
+          "points": {
+            "items": {
+              "$ref": "#/components/schemas/PointOut"
+            },
+            "title": "Points",
+            "type": "array"
+          },
+          "publication_state": {
+            "title": "Publication State",
+            "type": "string"
+          },
+          "published_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published At"
+          },
+          "published_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published By"
+          },
+          "repo_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Repo Url"
+          },
+          "seo_description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seo Description"
+          },
+          "seo_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seo Title"
+          },
+          "short_description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Short Description"
+          },
+          "show_client": {
+            "title": "Show Client",
+            "type": "boolean"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "started_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started On"
+          },
+          "technologies": {
+            "items": {
+              "$ref": "#/components/schemas/TechnologyRef"
+            },
+            "title": "Technologies",
+            "type": "array"
+          },
+          "thumbnail_media_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Thumbnail Media Id"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "updated_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated By"
+          },
+          "visibility": {
+            "title": "Visibility",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "short_description",
+          "description",
+          "category_id",
+          "lifecycle_status",
+          "started_on",
+          "completed_on",
+          "client_name",
+          "client_display_name",
+          "show_client",
+          "industry",
+          "live_url",
+          "repo_url",
+          "is_featured",
+          "cover_media_id",
+          "thumbnail_media_id",
+          "id",
+          "created_at",
+          "updated_at",
+          "slug",
+          "published_at",
+          "publication_state",
+          "visibility",
+          "published_by",
+          "created_by",
+          "updated_by",
+          "seo_title",
+          "seo_description",
+          "og_media_id",
+          "category",
+          "points",
+          "technologies",
+          "media"
+        ],
+        "title": "ProjectAdmin",
+        "type": "object"
+      },
+      "ProjectCategoryAdmin": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "sort_order": {
+            "title": "Sort Order",
+            "type": "integer"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "slug",
+          "sort_order",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "ProjectCategoryAdmin",
         "type": "object"
       },
       "ProjectCreate": {
@@ -2751,6 +5697,48 @@
           "media_id"
         ],
         "title": "ProjectMediaItemIn",
+        "type": "object"
+      },
+      "ProjectMediaOut": {
+        "properties": {
+          "alt_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Alt Text"
+          },
+          "caption": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Caption"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "media_id": {
+            "title": "Media Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "media_id",
+          "kind",
+          "caption",
+          "alt_text"
+        ],
+        "title": "ProjectMediaOut",
         "type": "object"
       },
       "ProjectMediaPut": {
@@ -3321,6 +6309,24 @@
         "title": "PublicBlogPostSummary",
         "type": "object"
       },
+      "PublicCaptcha": {
+        "properties": {
+          "provider": {
+            "title": "Provider",
+            "type": "string"
+          },
+          "site_key": {
+            "title": "Site Key",
+            "type": "string"
+          }
+        },
+        "required": [
+          "provider",
+          "site_key"
+        ],
+        "title": "PublicCaptcha",
+        "type": "object"
+      },
       "PublicCaseStudy": {
         "properties": {
           "architecture_html": {
@@ -3566,6 +6572,24 @@
           "project_count"
         ],
         "title": "PublicCategoryCount",
+        "type": "object"
+      },
+      "PublicNavigationItem": {
+        "properties": {
+          "href": {
+            "title": "Href",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "href"
+        ],
+        "title": "PublicNavigationItem",
         "type": "object"
       },
       "PublicOngoing": {
@@ -4165,6 +7189,55 @@
         "title": "PublicResult",
         "type": "object"
       },
+      "PublicSeoDefaults": {
+        "properties": {
+          "default_description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Default Description"
+          },
+          "default_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Default Title"
+          },
+          "og_image": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MediaOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title_suffix": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title Suffix"
+          }
+        },
+        "title": "PublicSeoDefaults",
+        "type": "object"
+      },
       "PublicService": {
         "properties": {
           "description": {
@@ -4279,6 +7352,108 @@
           "icon_key"
         ],
         "title": "PublicServiceSummary",
+        "type": "object"
+      },
+      "PublicSite": {
+        "properties": {
+          "captcha": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PublicCaptcha"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "contact": {
+            "$ref": "#/components/schemas/ContactSettings"
+          },
+          "content_version": {
+            "default": "0",
+            "title": "Content Version",
+            "type": "string"
+          },
+          "footer": {
+            "$ref": "#/components/schemas/FooterSettings"
+          },
+          "logo_dark": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MediaOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "logo_light": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MediaOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "navigation": {
+            "items": {
+              "$ref": "#/components/schemas/PublicNavigationItem"
+            },
+            "title": "Navigation",
+            "type": "array"
+          },
+          "seo_defaults": {
+            "$ref": "#/components/schemas/PublicSeoDefaults"
+          },
+          "short_description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Short Description"
+          },
+          "social": {
+            "items": {
+              "$ref": "#/components/schemas/SocialLink"
+            },
+            "title": "Social",
+            "type": "array"
+          },
+          "tagline": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tagline"
+          },
+          "theme": {
+            "$ref": "#/components/schemas/ThemeSettings"
+          }
+        },
+        "required": [
+          "name",
+          "contact",
+          "social",
+          "navigation",
+          "footer",
+          "theme",
+          "seo_defaults"
+        ],
+        "title": "PublicSite",
         "type": "object"
       },
       "PublicTaxonomyCount": {
@@ -4621,6 +7796,27 @@
         "title": "PublishRequest",
         "type": "object"
       },
+      "ReadyStatus": {
+        "properties": {
+          "checks": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Checks",
+            "type": "object"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "checks"
+        ],
+        "title": "ReadyStatus",
+        "type": "object"
+      },
       "RelatedProjectsPut": {
         "additionalProperties": false,
         "properties": {
@@ -4817,6 +8013,193 @@
           "lastmod"
         ],
         "title": "SeoUrl",
+        "type": "object"
+      },
+      "ServiceAdmin": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "icon_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Icon Key"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "og_media_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Og Media Id"
+          },
+          "points": {
+            "items": {
+              "$ref": "#/components/schemas/PointOut"
+            },
+            "title": "Points",
+            "type": "array"
+          },
+          "publication_state": {
+            "title": "Publication State",
+            "type": "string"
+          },
+          "published_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published At"
+          },
+          "published_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published By"
+          },
+          "seo_description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seo Description"
+          },
+          "seo_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seo Title"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "sort_order": {
+            "title": "Sort Order",
+            "type": "integer"
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Summary"
+          },
+          "technologies": {
+            "items": {
+              "$ref": "#/components/schemas/TechnologyRef"
+            },
+            "title": "Technologies",
+            "type": "array"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "updated_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated By"
+          },
+          "visibility": {
+            "title": "Visibility",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "summary",
+          "description",
+          "icon_key",
+          "sort_order",
+          "id",
+          "created_at",
+          "updated_at",
+          "slug",
+          "published_at",
+          "publication_state",
+          "visibility",
+          "published_by",
+          "created_by",
+          "updated_by",
+          "seo_title",
+          "seo_description",
+          "og_media_id",
+          "points",
+          "technologies"
+        ],
+        "title": "ServiceAdmin",
         "type": "object"
       },
       "ServiceCreate": {
@@ -5113,6 +8496,126 @@
         "title": "ServicePointsPut",
         "type": "object"
       },
+      "SettingOut": {
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          },
+          "updated_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated By"
+          },
+          "value": {
+            "additionalProperties": true,
+            "title": "Value",
+            "type": "object"
+          }
+        },
+        "required": [
+          "key",
+          "value",
+          "updated_at",
+          "updated_by"
+        ],
+        "title": "SettingOut",
+        "type": "object"
+      },
+      "SocialLink": {
+        "additionalProperties": false,
+        "properties": {
+          "platform": {
+            "pattern": "^[a-z0-9_-]{2,30}$",
+            "title": "Platform",
+            "type": "string"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "maxLength": 2048,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          }
+        },
+        "required": [
+          "platform",
+          "url"
+        ],
+        "title": "SocialLink",
+        "type": "object"
+      },
+      "StatusMessage": {
+        "properties": {
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "StatusMessage",
+        "type": "object"
+      },
+      "TagAdmin": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "slug",
+          "id",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "TagAdmin",
+        "type": "object"
+      },
       "TagIdsPut": {
         "additionalProperties": false,
         "properties": {
@@ -5153,6 +8656,29 @@
           "slug"
         ],
         "title": "TagOut",
+        "type": "object"
+      },
+      "TagRef": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "slug"
+        ],
+        "title": "TagRef",
         "type": "object"
       },
       "TeamCreate": {
@@ -5223,6 +8749,75 @@
           "role_title"
         ],
         "title": "TeamCreate",
+        "type": "object"
+      },
+      "TeamMemberAdmin": {
+        "properties": {
+          "bio": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bio"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "is_published": {
+            "title": "Is Published",
+            "type": "boolean"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "photo_media_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Photo Media Id"
+          },
+          "role_title": {
+            "title": "Role Title",
+            "type": "string"
+          },
+          "sort_order": {
+            "title": "Sort Order",
+            "type": "integer"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "role_title",
+          "bio",
+          "photo_media_id",
+          "sort_order",
+          "is_published",
+          "id",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "TeamMemberAdmin",
         "type": "object"
       },
       "TeamPatch": {
@@ -5303,6 +8898,92 @@
           }
         },
         "title": "TeamPatch",
+        "type": "object"
+      },
+      "TechnologyAdmin": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "icon_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Icon Key"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "is_published": {
+            "title": "Is Published",
+            "type": "boolean"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "sort_order": {
+            "title": "Sort Order",
+            "type": "integer"
+          },
+          "technology_group": {
+            "title": "Technology Group",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "website_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Website Url"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "slug",
+          "technology_group",
+          "icon_key",
+          "description",
+          "website_url",
+          "is_published",
+          "sort_order",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "TechnologyAdmin",
         "type": "object"
       },
       "TechnologyCreate": {
@@ -5564,6 +9245,223 @@
         "title": "TechnologyPatch",
         "type": "object"
       },
+      "TechnologyRef": {
+        "properties": {
+          "icon_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Icon Key"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "technology_group": {
+            "title": "Technology Group",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "slug",
+          "technology_group",
+          "icon_key"
+        ],
+        "title": "TechnologyRef",
+        "type": "object"
+      },
+      "TestimonialAdmin": {
+        "properties": {
+          "approved_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approved At"
+          },
+          "approved_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approved By"
+          },
+          "author_name": {
+            "title": "Author Name",
+            "type": "string"
+          },
+          "author_role": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Author Role"
+          },
+          "company": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Company"
+          },
+          "consent_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Consent Note"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "is_approved": {
+            "title": "Is Approved",
+            "type": "boolean"
+          },
+          "project_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Project Id"
+          },
+          "publication_state": {
+            "title": "Publication State",
+            "type": "string"
+          },
+          "published_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published At"
+          },
+          "published_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published By"
+          },
+          "quote": {
+            "title": "Quote",
+            "type": "string"
+          },
+          "sort_order": {
+            "title": "Sort Order",
+            "type": "integer"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "updated_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated By"
+          },
+          "visibility": {
+            "title": "Visibility",
+            "type": "string"
+          }
+        },
+        "required": [
+          "author_name",
+          "author_role",
+          "company",
+          "quote",
+          "project_id",
+          "is_approved",
+          "approved_by",
+          "approved_at",
+          "consent_note",
+          "sort_order",
+          "id",
+          "created_at",
+          "updated_at",
+          "published_at",
+          "publication_state",
+          "visibility",
+          "published_by",
+          "created_by",
+          "updated_by"
+        ],
+        "title": "TestimonialAdmin",
+        "type": "object"
+      },
       "TestimonialCreate": {
         "additionalProperties": false,
         "properties": {
@@ -5738,6 +9636,232 @@
           }
         },
         "title": "TestimonialPatch",
+        "type": "object"
+      },
+      "ThemeSettings": {
+        "additionalProperties": false,
+        "properties": {
+          "accent_color": {
+            "anyOf": [
+              {
+                "pattern": "^#[0-9a-fA-F]{6}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accent Color"
+          },
+          "primary_color": {
+            "anyOf": [
+              {
+                "pattern": "^#[0-9a-fA-F]{6}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Primary Color"
+          }
+        },
+        "title": "ThemeSettings",
+        "type": "object"
+      },
+      "UpdateAdmin": {
+        "properties": {
+          "body": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Body"
+          },
+          "category": {
+            "title": "Category",
+            "type": "string"
+          },
+          "cover_media_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cover Media Id"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "og_media_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Og Media Id"
+          },
+          "product_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Product Id"
+          },
+          "project_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Project Id"
+          },
+          "publication_state": {
+            "title": "Publication State",
+            "type": "string"
+          },
+          "published_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published At"
+          },
+          "published_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published By"
+          },
+          "seo_description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seo Description"
+          },
+          "seo_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seo Title"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "updated_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated By"
+          },
+          "visibility": {
+            "title": "Visibility",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "description",
+          "body",
+          "category",
+          "cover_media_id",
+          "project_id",
+          "product_id",
+          "id",
+          "created_at",
+          "updated_at",
+          "slug",
+          "published_at",
+          "publication_state",
+          "visibility",
+          "published_by",
+          "created_by",
+          "updated_by",
+          "seo_title",
+          "seo_description",
+          "og_media_id"
+        ],
+        "title": "UpdateAdmin",
         "type": "object"
       },
       "UpdateCreate": {
@@ -6036,7 +10160,20 @@
         "title": "UpdatePatch",
         "type": "object"
       },
+      "UserEnvelope": {
+        "properties": {
+          "user": {
+            "$ref": "#/components/schemas/UserOut"
+          }
+        },
+        "required": [
+          "user"
+        ],
+        "title": "UserEnvelope",
+        "type": "object"
+      },
       "UserInviteRequest": {
+        "additionalProperties": false,
         "properties": {
           "email": {
             "format": "email",
@@ -6063,7 +10200,57 @@
         "title": "UserInviteRequest",
         "type": "object"
       },
+      "UserOut": {
+        "properties": {
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "full_name": {
+            "title": "Full Name",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "is_active": {
+            "title": "Is Active",
+            "type": "boolean"
+          },
+          "must_change_password": {
+            "title": "Must Change Password",
+            "type": "boolean"
+          },
+          "permissions": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Permissions",
+            "type": "array"
+          },
+          "roles": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Roles",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "full_name",
+          "is_active",
+          "roles",
+          "permissions",
+          "must_change_password"
+        ],
+        "title": "UserOut",
+        "type": "object"
+      },
       "UserUpdateRequest": {
+        "additionalProperties": false,
         "properties": {
           "is_active": {
             "anyOf": [
@@ -6142,6 +10329,52 @@
           }
         },
         "title": "VerifyResultRequest",
+        "type": "object"
+      },
+      "app__schemas__content__MilestoneOut": {
+        "properties": {
+          "state": {
+            "title": "State",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "state"
+        ],
+        "title": "MilestoneOut",
+        "type": "object"
+      },
+      "app__schemas__responses__MilestoneOut": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "is_public": {
+            "title": "Is Public",
+            "type": "boolean"
+          },
+          "state": {
+            "title": "State",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "state",
+          "is_public"
+        ],
+        "title": "MilestoneOut",
         "type": "object"
       }
     }
@@ -6292,9 +10525,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response List Audit Logs Api V1 Admin Audit Logs Get",
-                  "type": "object"
+                  "$ref": "#/components/schemas/ListResponse_AuditEntry_"
                 }
               }
             },
@@ -6504,9 +10735,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response List Category Api V1 Admin Blog Categories Get",
-                  "type": "object"
+                  "$ref": "#/components/schemas/ListResponse_BlogCategoryAdmin_"
                 }
               }
             },
@@ -6545,9 +10774,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Create Category Api V1 Admin Blog Categories Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_BlogCategoryAdmin_"
                 }
               }
             },
@@ -6624,9 +10851,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Get Category Api V1 Admin Blog Categories  Item Id  Get",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_BlogCategoryAdmin_"
                 }
               }
             },
@@ -6677,9 +10902,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Update Category Api V1 Admin Blog Categories  Item Id  Patch",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_BlogCategoryAdmin_"
                 }
               }
             },
@@ -6807,9 +11030,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response List Posts Api V1 Admin Blog Posts Get",
-                  "type": "object"
+                  "$ref": "#/components/schemas/ListResponse_BlogPostAdmin_"
                 }
               }
             },
@@ -6848,9 +11069,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Create Post Api V1 Admin Blog Posts Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_BlogPostAdmin_"
                 }
               }
             },
@@ -6927,9 +11146,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Get Post Api V1 Admin Blog Posts  Item Id  Get",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_BlogPostAdmin_"
                 }
               }
             },
@@ -6980,9 +11197,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Patch Post Api V1 Admin Blog Posts  Item Id  Patch",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_BlogPostAdmin_"
                 }
               }
             },
@@ -7025,9 +11240,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Blog Post Archive Api V1 Admin Blog Posts  Item Id  Archive Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_BlogPostAdmin_"
                 }
               }
             },
@@ -7070,9 +11283,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Blog Post Preview Token Api V1 Admin Blog Posts  Item Id  Preview Token Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_PreviewToken_"
                 }
               }
             },
@@ -7132,9 +11343,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Blog Post Publish Api V1 Admin Blog Posts  Item Id  Publish Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_BlogPostAdmin_"
                 }
               }
             },
@@ -7177,9 +11386,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Blog Post Reject Api V1 Admin Blog Posts  Item Id  Reject Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_BlogPostAdmin_"
                 }
               }
             },
@@ -7222,9 +11429,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Blog Post Submit Api V1 Admin Blog Posts  Item Id  Submit Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_BlogPostAdmin_"
                 }
               }
             },
@@ -7277,9 +11482,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Put Post Tags Api V1 Admin Blog Posts  Item Id  Tags Put",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_BlogPostAdmin_"
                 }
               }
             },
@@ -7322,9 +11525,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Blog Post Unpublish Api V1 Admin Blog Posts  Item Id  Unpublish Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_BlogPostAdmin_"
                 }
               }
             },
@@ -7435,9 +11636,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response List Case Studies Api V1 Admin Case Studies Get",
-                  "type": "object"
+                  "$ref": "#/components/schemas/ListResponse_CaseStudyAdmin_"
                 }
               }
             },
@@ -7476,9 +11675,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Create Case Study Api V1 Admin Case Studies Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_CaseStudyAdmin_"
                 }
               }
             },
@@ -7555,9 +11752,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Get Case Study Api V1 Admin Case Studies  Item Id  Get",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_CaseStudyAdmin_"
                 }
               }
             },
@@ -7608,9 +11803,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Update Case Study Api V1 Admin Case Studies  Item Id  Patch",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_CaseStudyAdmin_"
                 }
               }
             },
@@ -7653,9 +11846,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Case Study Archive Api V1 Admin Case Studies  Item Id  Archive Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_CaseStudyAdmin_"
                 }
               }
             },
@@ -7708,9 +11899,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Put Case Study Media Api V1 Admin Case Studies  Item Id  Media Put",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_CaseStudyAdmin_"
                 }
               }
             },
@@ -7753,9 +11942,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Case Study Preview Token Api V1 Admin Case Studies  Item Id  Preview Token Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_PreviewToken_"
                 }
               }
             },
@@ -7815,9 +12002,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Case Study Publish Api V1 Admin Case Studies  Item Id  Publish Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_CaseStudyAdmin_"
                 }
               }
             },
@@ -7860,9 +12045,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Case Study Reject Api V1 Admin Case Studies  Item Id  Reject Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_CaseStudyAdmin_"
                 }
               }
             },
@@ -7915,9 +12098,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Put Case Study Related Api V1 Admin Case Studies  Item Id  Related Projects Put",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_CaseStudyAdmin_"
                 }
               }
             },
@@ -7970,9 +12151,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Put Case Study Results Api V1 Admin Case Studies  Item Id  Results Put",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_CaseStudyAdmin_"
                 }
               }
             },
@@ -8035,9 +12214,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Verify Case Study Result Api V1 Admin Case Studies  Item Id  Results  Result Id  Verify Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_CaseStudyAdmin_"
                 }
               }
             },
@@ -8080,9 +12257,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Case Study Submit Api V1 Admin Case Studies  Item Id  Submit Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_CaseStudyAdmin_"
                 }
               }
             },
@@ -8125,9 +12300,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Case Study Unpublish Api V1 Admin Case Studies  Item Id  Unpublish Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_CaseStudyAdmin_"
                 }
               }
             },
@@ -8172,9 +12345,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Inquiries Timeseries Api V1 Admin Dashboard Inquiries Timeseries Get",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_list_MonthCount__"
                 }
               }
             },
@@ -8205,9 +12376,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Pipeline Api V1 Admin Dashboard Pipeline Get",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_list_PipelineStage__"
                 }
               }
             },
@@ -8242,9 +12411,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Recent Activity Api V1 Admin Dashboard Recent Activity Get",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_list_ActivityEntry__"
                 }
               }
             },
@@ -8275,9 +12442,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Summary Api V1 Admin Dashboard Summary Get",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_DashboardSummary_"
                 }
               }
             },
@@ -8412,9 +12577,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response List Inquiries Api V1 Admin Inquiries Get",
-                  "type": "object"
+                  "$ref": "#/components/schemas/ListResponse_InquirySummary_"
                 }
               }
             },
@@ -8457,9 +12620,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Get Inquiry Api V1 Admin Inquiries  Inquiry Id  Get",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_InquiryDetail_"
                 }
               }
             },
@@ -8510,9 +12671,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Update Inquiry Api V1 Admin Inquiries  Inquiry Id  Patch",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_InquiryDetail_"
                 }
               }
             },
@@ -8616,9 +12775,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Add Note Api V1 Admin Inquiries  Inquiry Id  Notes Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_InquiryDetail_"
                 }
               }
             },
@@ -8712,9 +12869,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response List Media Api V1 Admin Media Get",
-                  "type": "object"
+                  "$ref": "#/components/schemas/ListResponse_MediaAdmin_"
                 }
               }
             },
@@ -8753,9 +12908,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Upload Api V1 Admin Media Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_MediaAdmin_"
                 }
               }
             },
@@ -8832,9 +12985,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Get Media Api V1 Admin Media  Media Id  Get",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_MediaAdmin_"
                 }
               }
             },
@@ -8885,9 +13036,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Patch Media Api V1 Admin Media  Media Id  Patch",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_MediaAdmin_"
                 }
               }
             },
@@ -9015,9 +13164,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response List Products Api V1 Admin Products Get",
-                  "type": "object"
+                  "$ref": "#/components/schemas/ListResponse_ProductAdmin_"
                 }
               }
             },
@@ -9056,9 +13203,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Create Product Api V1 Admin Products Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_ProductAdmin_"
                 }
               }
             },
@@ -9135,9 +13280,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Get Product Api V1 Admin Products  Item Id  Get",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_ProductAdmin_"
                 }
               }
             },
@@ -9188,9 +13331,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Update Product Api V1 Admin Products  Item Id  Patch",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_ProductAdmin_"
                 }
               }
             },
@@ -9233,9 +13374,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Product Archive Api V1 Admin Products  Item Id  Archive Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_ProductAdmin_"
                 }
               }
             },
@@ -9288,9 +13427,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Put Product Features Api V1 Admin Products  Item Id  Features Put",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_ProductAdmin_"
                 }
               }
             },
@@ -9343,9 +13480,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Put Product Media Api V1 Admin Products  Item Id  Media Put",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_ProductAdmin_"
                 }
               }
             },
@@ -9388,9 +13523,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Get Product Milestones Api V1 Admin Products  Item Id  Milestones Get",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_list_MilestoneOut__"
                 }
               }
             },
@@ -9441,9 +13574,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Put Product Milestones Api V1 Admin Products  Item Id  Milestones Put",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_list_MilestoneOut__"
                 }
               }
             },
@@ -9486,9 +13617,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Product Preview Token Api V1 Admin Products  Item Id  Preview Token Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_PreviewToken_"
                 }
               }
             },
@@ -9548,9 +13677,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Product Publish Api V1 Admin Products  Item Id  Publish Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_ProductAdmin_"
                 }
               }
             },
@@ -9593,9 +13720,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Product Reject Api V1 Admin Products  Item Id  Reject Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_ProductAdmin_"
                 }
               }
             },
@@ -9638,9 +13763,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Product Submit Api V1 Admin Products  Item Id  Submit Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_ProductAdmin_"
                 }
               }
             },
@@ -9693,9 +13816,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Put Product Technologies Api V1 Admin Products  Item Id  Technologies Put",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_ProductAdmin_"
                 }
               }
             },
@@ -9738,9 +13859,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Product Unpublish Api V1 Admin Products  Item Id  Unpublish Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_ProductAdmin_"
                 }
               }
             },
@@ -9817,9 +13936,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response List Categories Api V1 Admin Project Categories Get",
-                  "type": "object"
+                  "$ref": "#/components/schemas/ListResponse_ProjectCategoryAdmin_"
                 }
               }
             },
@@ -9858,9 +13975,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Create Category Api V1 Admin Project Categories Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_ProjectCategoryAdmin_"
                 }
               }
             },
@@ -9937,9 +14052,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Get Category Api V1 Admin Project Categories  Item Id  Get",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_ProjectCategoryAdmin_"
                 }
               }
             },
@@ -9990,9 +14103,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Update Category Api V1 Admin Project Categories  Item Id  Patch",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_ProjectCategoryAdmin_"
                 }
               }
             },
@@ -10137,9 +14248,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response List Projects Api V1 Admin Projects Get",
-                  "type": "object"
+                  "$ref": "#/components/schemas/ListResponse_ProjectAdmin_"
                 }
               }
             },
@@ -10178,9 +14287,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Create Project Api V1 Admin Projects Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_ProjectAdmin_"
                 }
               }
             },
@@ -10257,9 +14364,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Get Project Api V1 Admin Projects  Item Id  Get",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_ProjectAdmin_"
                 }
               }
             },
@@ -10310,9 +14415,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Update Project Api V1 Admin Projects  Item Id  Patch",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_ProjectAdmin_"
                 }
               }
             },
@@ -10355,9 +14458,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Project Archive Api V1 Admin Projects  Item Id  Archive Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_ProjectAdmin_"
                 }
               }
             },
@@ -10410,9 +14511,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Put Project Media Api V1 Admin Projects  Item Id  Media Put",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_ProjectAdmin_"
                 }
               }
             },
@@ -10455,9 +14554,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Get Project Milestones Api V1 Admin Projects  Item Id  Milestones Get",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_list_MilestoneOut__"
                 }
               }
             },
@@ -10508,9 +14605,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Put Project Milestones Api V1 Admin Projects  Item Id  Milestones Put",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_list_MilestoneOut__"
                 }
               }
             },
@@ -10563,9 +14658,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Put Project Points Api V1 Admin Projects  Item Id  Points Put",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_ProjectAdmin_"
                 }
               }
             },
@@ -10608,9 +14701,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Project Preview Token Api V1 Admin Projects  Item Id  Preview Token Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_PreviewToken_"
                 }
               }
             },
@@ -10670,9 +14761,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Project Publish Api V1 Admin Projects  Item Id  Publish Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_ProjectAdmin_"
                 }
               }
             },
@@ -10715,9 +14804,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Project Reject Api V1 Admin Projects  Item Id  Reject Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_ProjectAdmin_"
                 }
               }
             },
@@ -10760,9 +14847,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Project Submit Api V1 Admin Projects  Item Id  Submit Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_ProjectAdmin_"
                 }
               }
             },
@@ -10815,9 +14900,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Put Project Technologies Api V1 Admin Projects  Item Id  Technologies Put",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_ProjectAdmin_"
                 }
               }
             },
@@ -10860,9 +14943,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Project Unpublish Api V1 Admin Projects  Item Id  Unpublish Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_ProjectAdmin_"
                 }
               }
             },
@@ -10973,9 +15054,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response List Services Api V1 Admin Services Get",
-                  "type": "object"
+                  "$ref": "#/components/schemas/ListResponse_ServiceAdmin_"
                 }
               }
             },
@@ -11014,9 +15093,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Create Service Api V1 Admin Services Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_ServiceAdmin_"
                 }
               }
             },
@@ -11057,9 +15134,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Reorder Services Api V1 Admin Services Reorder Put",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_list_ServiceAdmin__"
                 }
               }
             },
@@ -11136,9 +15211,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Get Service Api V1 Admin Services  Item Id  Get",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_ServiceAdmin_"
                 }
               }
             },
@@ -11189,9 +15262,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Update Service Api V1 Admin Services  Item Id  Patch",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_ServiceAdmin_"
                 }
               }
             },
@@ -11234,9 +15305,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Service Archive Api V1 Admin Services  Item Id  Archive Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_ServiceAdmin_"
                 }
               }
             },
@@ -11289,9 +15358,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Put Service Points Api V1 Admin Services  Item Id  Points Put",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_ServiceAdmin_"
                 }
               }
             },
@@ -11334,9 +15401,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Service Preview Token Api V1 Admin Services  Item Id  Preview Token Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_PreviewToken_"
                 }
               }
             },
@@ -11396,9 +15461,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Service Publish Api V1 Admin Services  Item Id  Publish Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_ServiceAdmin_"
                 }
               }
             },
@@ -11441,9 +15504,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Service Reject Api V1 Admin Services  Item Id  Reject Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_ServiceAdmin_"
                 }
               }
             },
@@ -11486,9 +15547,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Service Submit Api V1 Admin Services  Item Id  Submit Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_ServiceAdmin_"
                 }
               }
             },
@@ -11541,9 +15600,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Put Service Technologies Api V1 Admin Services  Item Id  Technologies Put",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_ServiceAdmin_"
                 }
               }
             },
@@ -11586,9 +15643,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Service Unpublish Api V1 Admin Services  Item Id  Unpublish Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_ServiceAdmin_"
                 }
               }
             },
@@ -11630,9 +15685,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Get Setting Api V1 Admin Settings  Key  Get",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_SettingOut_"
                 }
               }
             },
@@ -11684,9 +15737,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Put Setting Api V1 Admin Settings  Key  Put",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_SettingOut_"
                 }
               }
             },
@@ -11763,9 +15814,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response List Tag Api V1 Admin Tags Get",
-                  "type": "object"
+                  "$ref": "#/components/schemas/ListResponse_TagAdmin_"
                 }
               }
             },
@@ -11804,9 +15853,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Create Tag Api V1 Admin Tags Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_TagAdmin_"
                 }
               }
             },
@@ -11883,9 +15930,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Get Tag Api V1 Admin Tags  Item Id  Get",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_TagAdmin_"
                 }
               }
             },
@@ -11936,9 +15981,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Update Tag Api V1 Admin Tags  Item Id  Patch",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_TagAdmin_"
                 }
               }
             },
@@ -12015,9 +16058,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response List Team Api V1 Admin Team Get",
-                  "type": "object"
+                  "$ref": "#/components/schemas/ListResponse_TeamMemberAdmin_"
                 }
               }
             },
@@ -12056,9 +16097,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Create Member Api V1 Admin Team Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_TeamMemberAdmin_"
                 }
               }
             },
@@ -12135,9 +16174,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Get Member Api V1 Admin Team  Item Id  Get",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_TeamMemberAdmin_"
                 }
               }
             },
@@ -12188,9 +16225,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Patch Member Api V1 Admin Team  Item Id  Patch",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_TeamMemberAdmin_"
                 }
               }
             },
@@ -12267,9 +16302,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response List Technologies Api V1 Admin Technologies Get",
-                  "type": "object"
+                  "$ref": "#/components/schemas/ListResponse_TechnologyAdmin_"
                 }
               }
             },
@@ -12308,9 +16341,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Create Technology Api V1 Admin Technologies Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_TechnologyAdmin_"
                 }
               }
             },
@@ -12387,9 +16418,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Get Technology Api V1 Admin Technologies  Item Id  Get",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_TechnologyAdmin_"
                 }
               }
             },
@@ -12440,9 +16469,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Update Technology Api V1 Admin Technologies  Item Id  Patch",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_TechnologyAdmin_"
                 }
               }
             },
@@ -12552,9 +16579,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response List Testimonials Api V1 Admin Testimonials Get",
-                  "type": "object"
+                  "$ref": "#/components/schemas/ListResponse_TestimonialAdmin_"
                 }
               }
             },
@@ -12593,9 +16618,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Create Testimonial Api V1 Admin Testimonials Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_TestimonialAdmin_"
                 }
               }
             },
@@ -12672,9 +16695,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Get Testimonial Api V1 Admin Testimonials  Item Id  Get",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_TestimonialAdmin_"
                 }
               }
             },
@@ -12725,9 +16746,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Patch Testimonial Api V1 Admin Testimonials  Item Id  Patch",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_TestimonialAdmin_"
                 }
               }
             },
@@ -12780,9 +16799,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Approve Testimonial Api V1 Admin Testimonials  Item Id  Approve Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_TestimonialAdmin_"
                 }
               }
             },
@@ -12825,9 +16842,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Testimonial Archive Api V1 Admin Testimonials  Item Id  Archive Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_TestimonialAdmin_"
                 }
               }
             },
@@ -12887,9 +16902,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Testimonial Publish Api V1 Admin Testimonials  Item Id  Publish Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_TestimonialAdmin_"
                 }
               }
             },
@@ -12932,9 +16945,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Testimonial Reject Api V1 Admin Testimonials  Item Id  Reject Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_TestimonialAdmin_"
                 }
               }
             },
@@ -12977,9 +16988,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Testimonial Submit Api V1 Admin Testimonials  Item Id  Submit Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_TestimonialAdmin_"
                 }
               }
             },
@@ -13022,9 +17031,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Unapprove Testimonial Api V1 Admin Testimonials  Item Id  Unapprove Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_TestimonialAdmin_"
                 }
               }
             },
@@ -13067,9 +17074,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Testimonial Unpublish Api V1 Admin Testimonials  Item Id  Unpublish Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_TestimonialAdmin_"
                 }
               }
             },
@@ -13197,9 +17202,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response List Updates Api V1 Admin Updates Get",
-                  "type": "object"
+                  "$ref": "#/components/schemas/ListResponse_UpdateAdmin_"
                 }
               }
             },
@@ -13238,9 +17241,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Create Update Api V1 Admin Updates Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_UpdateAdmin_"
                 }
               }
             },
@@ -13317,9 +17318,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Get Update Api V1 Admin Updates  Item Id  Get",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_UpdateAdmin_"
                 }
               }
             },
@@ -13370,9 +17369,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Patch Update Api V1 Admin Updates  Item Id  Patch",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_UpdateAdmin_"
                 }
               }
             },
@@ -13415,9 +17412,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Update Archive Api V1 Admin Updates  Item Id  Archive Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_UpdateAdmin_"
                 }
               }
             },
@@ -13460,9 +17455,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Update Preview Token Api V1 Admin Updates  Item Id  Preview Token Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_PreviewToken_"
                 }
               }
             },
@@ -13522,9 +17515,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Update Publish Api V1 Admin Updates  Item Id  Publish Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_UpdateAdmin_"
                 }
               }
             },
@@ -13567,9 +17558,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Update Reject Api V1 Admin Updates  Item Id  Reject Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_UpdateAdmin_"
                 }
               }
             },
@@ -13612,9 +17601,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Update Submit Api V1 Admin Updates  Item Id  Submit Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_UpdateAdmin_"
                 }
               }
             },
@@ -13657,9 +17644,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Update Unpublish Api V1 Admin Updates  Item Id  Unpublish Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_UpdateAdmin_"
                 }
               }
             },
@@ -13719,9 +17704,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Get Users Api V1 Admin Users Get",
-                  "type": "object"
+                  "$ref": "#/components/schemas/ListResponse_UserOut_"
                 }
               }
             },
@@ -13760,9 +17743,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Invite User Api V1 Admin Users Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_ActionLink_"
                 }
               }
             },
@@ -13805,9 +17786,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Get User Detail Api V1 Admin Users  User Id  Get",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_UserEnvelope_"
                 }
               }
             },
@@ -13858,9 +17837,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Patch User Api V1 Admin Users  User Id  Patch",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_UserEnvelope_"
                 }
               }
             },
@@ -13903,9 +17880,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Reset User Password Api V1 Admin Users  User Id  Reset Password Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_ActionLink_"
                 }
               }
             },
@@ -13948,11 +17923,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": {
-                    "type": "string"
-                  },
-                  "title": "Response Revoke User Session Tokens Api V1 Admin Users  User Id  Revoke Sessions Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/StatusMessage"
                 }
               }
             },
@@ -13993,9 +17964,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Accept Invitation Api V1 Auth Accept Invite Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_UserEnvelope_"
                 }
               }
             },
@@ -14036,11 +18005,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": {
-                    "type": "string"
-                  },
-                  "title": "Response Change Password Api V1 Auth Change Password Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/StatusMessage"
                 }
               }
             },
@@ -14081,9 +18046,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Login Api V1 Auth Login Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_UserEnvelope_"
                 }
               }
             },
@@ -14114,11 +18077,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": {
-                    "type": "string"
-                  },
-                  "title": "Response Logout Api V1 Auth Logout Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/StatusMessage"
                 }
               }
             },
@@ -14139,9 +18098,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Me Api V1 Auth Me Get",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_UserEnvelope_"
                 }
               }
             },
@@ -14162,9 +18119,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Refresh Api V1 Auth Refresh Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_UserEnvelope_"
                 }
               }
             },
@@ -14195,11 +18150,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": {
-                    "type": "string"
-                  },
-                  "title": "Response Request Password Reset Api V1 Auth Request Password Reset Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/StatusMessage"
                 }
               }
             },
@@ -14240,11 +18191,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": {
-                    "type": "string"
-                  },
-                  "title": "Response Reset Password Api V1 Auth Reset Password Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/StatusMessage"
                 }
               }
             },
@@ -14603,11 +18550,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": {
-                    "type": "string"
-                  },
-                  "title": "Response Public Health Api V1 Public Health Get",
-                  "type": "object"
+                  "$ref": "#/components/schemas/StatusMessage"
                 }
               }
             },
@@ -14638,9 +18581,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Create Inquiry Api V1 Public Inquiries Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_InquiryReceipt_"
                 }
               }
             },
@@ -14671,9 +18612,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Form Token Api V1 Public Inquiries Form Token Get",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_FormToken_"
                 }
               }
             },
@@ -14726,7 +18665,9 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/DataResponse_Union_PublicProduct__PublicUpdate__PublicBlogPost__PublicService__PublicProject__PublicCaseStudy__"
+                }
               }
             },
             "description": "Successful Response"
@@ -15199,7 +19140,9 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/DataResponse_PublicSite_"
+                }
               }
             },
             "description": "Successful Response"
@@ -15401,9 +19344,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Health Health Get",
-                  "type": "object"
+                  "$ref": "#/components/schemas/DataResponse_HealthStatus_"
                 }
               }
             },
@@ -15424,7 +19365,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "title": "Response Health Ready Health Ready Get"
+                  "$ref": "#/components/schemas/DataResponse_ReadyStatus_"
                 }
               }
             },

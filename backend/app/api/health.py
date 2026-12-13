@@ -18,6 +18,7 @@ from sqlalchemy.orm import Session
 from app.api.deps import get_db
 from app.core.errors import error_response
 from app.db.migrations import is_at_head
+from app.schemas import responses as out
 from app.schemas.common import ErrorResponse
 
 logger = logging.getLogger(__name__)
@@ -25,13 +26,14 @@ logger = logging.getLogger(__name__)
 router = APIRouter(tags=["health"])
 
 
-@router.get("/health")
+@router.get("/health", response_model=out.one(out.HealthStatus))
 def health() -> dict[str, Any]:
     return {"data": {"status": "ok"}}
 
 
 @router.get(
     "/health/ready",
+    response_model=out.one(out.ReadyStatus),
     responses={503: {"model": ErrorResponse, "description": "Not ready"}},
 )
 def health_ready(session: Session = Depends(get_db)) -> Any:  # noqa: B008

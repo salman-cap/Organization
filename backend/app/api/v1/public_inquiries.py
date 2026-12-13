@@ -11,6 +11,7 @@ from app.api.deps import get_db
 from app.core.config import settings
 from app.core.rate_limit import inquiry_burst_limiter
 from app.media.errors import PayloadTooLargeError
+from app.schemas import responses as out
 from app.schemas.inquiries import InquiryForm
 from app.services import inquiry_service
 from app.services.captcha import CaptchaVerifier, get_captcha
@@ -36,12 +37,21 @@ def enforce_burst_limit(request: Request) -> None:
         )
 
 
-@router.get("/form-token", dependencies=[Depends(enforce_burst_limit)])
+@router.get(
+    "/form-token",
+    dependencies=[Depends(enforce_burst_limit)],
+    response_model=out.one(out.FormToken),
+)
 def form_token() -> dict[str, Any]:
     return {"data": {"form_token": issue_form_token()}}
 
 
-@router.post("", status_code=status.HTTP_201_CREATED, dependencies=[Depends(enforce_burst_limit)])
+@router.post(
+    "",
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(enforce_burst_limit)],
+    response_model=out.one(out.InquiryReceipt),
+)
 def create_inquiry(
     request: Request,
     form: Annotated[InquiryForm, Form()],

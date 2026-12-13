@@ -29,6 +29,10 @@ def production_problems(app_settings: Settings) -> list[str]:
     for name in ("frontend_base_url", "public_site_url"):
         if not str(getattr(app_settings, name)).startswith("https://"):
             problems.append(f"{name.upper()} must be an https URL.")
+    if app_settings.captcha_provider != "none" and not (
+        app_settings.captcha_secret_key and app_settings.captcha_site_key
+    ):
+        problems.append("CAPTCHA_SECRET_KEY and CAPTCHA_SITE_KEY are required with a provider.")
     if app_settings.storage_backend == "memory":
         problems.append("STORAGE_BACKEND=memory loses every upload on restart.")
     return problems

@@ -4,7 +4,7 @@ from typing import Annotated, Any
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, File, Form, Query, Request, Response, UploadFile, status
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_db, require_permission
@@ -12,6 +12,7 @@ from app.core.config import settings
 from app.core.constants import MEDIA_KINDS
 from app.media.errors import PayloadTooLargeError
 from app.models.auth import User
+from app.schemas import responses as out
 from app.services import media_service
 from app.storage import StorageBackend, get_storage
 from app.utils.pagination import Pagination, paginated
@@ -26,11 +27,13 @@ KIND_PATTERN = f"^({'|'.join(MEDIA_KINDS)})$"
 
 
 class MediaUpdateRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     alt_text: str | None = Field(default=None, max_length=500)
     kind: str | None = Field(default=None, pattern=KIND_PATTERN)
 
 
-@router.post("", status_code=status.HTTP_201_CREATED)
+@router.post("", status_code=status.HTTP_201_CREATED, response_model=out.one(out.MediaAdmin))
 def upload(
     request: Request,
     response: Response,
@@ -65,7 +68,11 @@ def upload(
     return {"data": media_service.get_media(session, storage, asset.id)}
 
 
-@router.get("", dependencies=[Depends(require_permission("media:read"))])
+@router.get(
+    "",
+    dependencies=[Depends(require_permission("media:read"))],
+    response_model=out.page(out.MediaAdmin),
+)
 def list_media(
     pagination: Pagination,
     kind: Annotated[str | None, Query(pattern=KIND_PATTERN)] = None,
@@ -79,7 +86,11 @@ def list_media(
     return paginated(items, total, pagination)
 
 
-@router.get("/{media_id}", dependencies=[Depends(require_permission("media:read"))])
+@router.get(
+    "/{media_id}",
+    dependencies=[Depends(require_permission("media:read"))],
+    response_model=out.one(out.MediaAdmin),
+)
 def get_media(
     media_id: UUID,
     session: Session = Depends(get_db),  # noqa: B008
@@ -88,7 +99,11 @@ def get_media(
     return {"data": media_service.get_media(session, storage, media_id)}
 
 
-@router.patch("/{media_id}", dependencies=[Depends(require_permission("media:write"))])
+@router.patch(
+    "/{media_id}",
+    dependencies=[Depends(require_permission("media:write"))],
+    response_model=out.one(out.MediaAdmin),
+)
 def patch_media(
     media_id: UUID,
     payload: MediaUpdateRequest,

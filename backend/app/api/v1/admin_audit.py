@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 
 from app.api.deps import get_db, require_permission
 from app.models.auth import User
+from app.schemas import responses as out
 from app.services import audit_service
 from app.services.audit_service import AuditFilters
 from app.utils.pagination import Pagination, paginated
@@ -32,7 +33,11 @@ def audit_filters(
 Filters = Annotated[AuditFilters, Depends(audit_filters)]
 
 
-@router.get("", dependencies=[Depends(require_permission("audit:read"))])
+@router.get(
+    "",
+    dependencies=[Depends(require_permission("audit:read"))],
+    response_model=out.page(out.AuditEntry),
+)
 def list_audit_logs(
     pagination: Pagination,
     filters: Filters,

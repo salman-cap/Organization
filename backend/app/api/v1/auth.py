@@ -5,7 +5,7 @@ from typing import Any
 from uuid import UUID, uuid4
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, ConfigDict, EmailStr, Field
 from sqlalchemy.orm import Session
 
 from app.api.deps import current_user, get_db
@@ -13,6 +13,7 @@ from app.core.config import settings
 from app.core.rate_limit import enforce_login_rate_limit
 from app.core.security import decode_access_token
 from app.models.auth import User
+from app.schemas import responses as out
 from app.services.auth_service import (
     authenticate_user,
     consume_one_time_token,
@@ -33,21 +34,29 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 
 
 class LoginRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     email: EmailStr
     password: str = Field(min_length=1, max_length=1024)
 
 
 class PasswordChangeRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     current_password: str = Field(min_length=1, max_length=1024)
     new_password: str = Field(min_length=12, max_length=1024)
 
 
 class OneTimeTokenRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     token: str = Field(min_length=20, max_length=256)
     password: str = Field(min_length=12, max_length=1024)
 
 
 class PasswordResetRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     email: EmailStr
 
 
@@ -111,7 +120,7 @@ def _refresh_token_from_request(request: Request) -> str | None:
     return None
 
 
-@router.post("/login")
+@router.post("/login", response_model=out.one(out.UserEnvelope))
 def login(
     payload: LoginRequest,
     request: Request,
@@ -139,12 +148,12 @@ def login(
     return {"data": {"user": user_payload(user)}}
 
 
-@router.get("/me")
+@router.get("/me", response_model=out.one(out.UserEnvelope))
 def me(user: User = Depends(current_user)) -> dict[str, Any]:  # noqa: B008
     return {"data": {"user": user_payload(user)}}
 
 
-@router.post("/refresh")
+@router.post("/refresh", response_model=out.one(out.UserEnvelope))
 def refresh(
     request: Request,
     response: Response,
@@ -174,7 +183,7 @@ def _current_user_payload_from_token(session: Session, access_token: str) -> dic
     return user_payload(user)
 
 
-@router.post("/logout")
+@router.post("/logout", response_model=out.StatusMessage)
 def logout(
     request: Request,
     response: Response,
@@ -210,7 +219,7 @@ def logout(
     return {"status": "logged_out"}
 
 
-@router.post("/change-password")
+@router.post("/change-password", response_model=out.StatusMessage)
 def change_password(
     payload: PasswordChangeRequest,
     request: Request,
@@ -255,7 +264,7 @@ def change_password(
     return {"status": "password_changed"}
 
 
-@router.post("/accept-invite")
+@router.post("/accept-invite", response_model=out.one(out.UserEnvelope))
 def accept_invitation(
     payload: OneTimeTokenRequest,
     response: Response,
@@ -267,7 +276,7 @@ def accept_invitation(
     return {"data": {"user": user_payload(user)}}
 
 
-@router.post("/reset-password")
+@router.post("/reset-password", response_model=out.StatusMessage)
 def reset_password(
     payload: OneTimeTokenRequest,
     response: Response,
@@ -278,7 +287,7 @@ def reset_password(
     return {"status": "password_reset"}
 
 
-@router.post("/request-password-reset")
+@router.post("/request-password-reset", response_model=out.StatusMessage)
 def request_password_reset(
     payload: PasswordResetRequest,
     session: Session = Depends(get_db),  # noqa: B008

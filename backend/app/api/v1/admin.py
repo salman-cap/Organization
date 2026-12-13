@@ -4,12 +4,13 @@ from typing import Any
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Request, status
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, ConfigDict, EmailStr, Field
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_db, require_permission
 from app.core.config import settings
 from app.models.auth import User
+from app.schemas import responses as out
 from app.services.auth_service import user_payload
 from app.services.mailer import get_mailer
 from app.services.user_service import (
@@ -27,12 +28,16 @@ router = APIRouter(prefix="/admin", tags=["admin"])
 
 
 class UserInviteRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     email: EmailStr
     full_name: str = Field(min_length=1, max_length=255)
     role: str = Field(pattern=r"^(admin|editor)$")
 
 
 class UserUpdateRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     role: str | None = Field(default=None, pattern=r"^(admin|editor)$")
     is_active: bool | None = None
 
@@ -40,6 +45,7 @@ class UserUpdateRequest(BaseModel):
 @router.get(
     "/users",
     dependencies=[Depends(require_permission("user:read"))],
+    response_model=out.page(out.UserOut),
 )
 def get_users(
     pagination: Pagination,
@@ -53,6 +59,7 @@ def get_users(
 @router.get(
     "/users/{user_id}",
     dependencies=[Depends(require_permission("user:read"))],
+    response_model=out.one(out.UserEnvelope),
 )
 def get_user_detail(
     user_id: UUID,
@@ -61,7 +68,7 @@ def get_user_detail(
     return {"data": {"user": get_user(session, user_id)}}
 
 
-@router.post("/users", status_code=status.HTTP_201_CREATED)
+@router.post("/users", status_code=status.HTTP_201_CREATED, response_model=out.one(out.ActionLink))
 def invite_user(
     payload: UserInviteRequest,
     request: Request,
@@ -85,7 +92,7 @@ def invite_user(
     return result
 
 
-@router.patch("/users/{user_id}")
+@router.patch("/users/{user_id}", response_model=out.one(out.UserEnvelope))
 def patch_user(
     user_id: UUID,
     payload: UserUpdateRequest,
@@ -104,7 +111,7 @@ def patch_user(
     return {"data": {"user": result}}
 
 
-@router.post("/users/{user_id}/reset-password")
+@router.post("/users/{user_id}/reset-password", response_model=out.one(out.ActionLink))
 def reset_user_password(
     user_id: UUID,
     request: Request,
@@ -126,7 +133,7 @@ def reset_user_password(
     return result
 
 
-@router.post("/users/{user_id}/revoke-sessions")
+@router.post("/users/{user_id}/revoke-sessions", response_model=out.StatusMessage)
 def revoke_user_session_tokens(
     user_id: UUID,
     request: Request,

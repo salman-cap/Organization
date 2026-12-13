@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Annotated, Any
 from uuid import UUID
 
-from pydantic import BaseModel, EmailStr, Field, StringConstraints, field_validator
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, StringConstraints, field_validator
 
 from app.core.constants import (
     INQUIRY_CONTACT_METHODS,
@@ -21,7 +21,11 @@ _STATUS = f"^({'|'.join(INQUIRY_STATUSES)})$"
 
 
 class InquiryForm(BaseModel):
-    """The public contact form. Field names are the multipart field names."""
+    """The public contact form. Field names are the multipart field names.
+
+    Unknown fields are ignored on purpose: browsers and bots add fields, and rejecting them would
+    only tell a bot which fields matter. Every known field is validated.
+    """
 
     full_name: Annotated[str, _Stripped, Field(min_length=2, max_length=200)]
     email: EmailStr
@@ -54,9 +58,13 @@ class InquiryForm(BaseModel):
 
 
 class InquiryUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     status: Annotated[str, Field(pattern=_STATUS)] | None = None
     assigned_to: UUID | None = None
 
 
 class NoteCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     body: Annotated[str, _Stripped, Field(min_length=1, max_length=5000)]
