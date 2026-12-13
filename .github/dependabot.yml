@@ -1,13 +1,36 @@
 version: 2
+# Dependabot opens pull requests; nothing here merges them. Read CI before merging.
+# Updates that change behaviour or typing are held back and done on purpose, in their own PR.
 updates:
   - package-ecosystem: pip
     directory: /backend
     schedule:
       interval: weekly
+    ignore:
+      # Major versions change APIs.
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+      # SQLAlchemy 2.1 changed the typing of Select (mypy --strict fails) and needs a
+      # deliberate migration, although it is a "minor" release by version number.
+      - dependency-name: "sqlalchemy"
+        update-types: ["version-update:semver-minor", "version-update:semver-major"]
+      # Alembic 1.20.1 crashes in its autogenerate comparison on generated (Computed) columns,
+      # which breaks tests/test_migrations.py; 1.14.0 passes. Re-test before moving up.
+      - dependency-name: "alembic"
+        update-types: ["version-update:semver-minor", "version-update:semver-major"]
+    groups:
+      # One PR for routine patch updates instead of many.
+      patch-updates:
+        update-types: ["patch"]
   - package-ecosystem: docker
     directory: /backend
     schedule:
       interval: monthly
+    ignore:
+      # The Python version is changed together with CI (python-version) and the pinned
+      # wheels (psycopg-binary etc.), not on its own.
+      - dependency-name: "python"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
